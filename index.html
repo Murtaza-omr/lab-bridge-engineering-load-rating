@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="network">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 64 — مختبر هندسة الجسور وتقييم الحمولة | Bridge Engineering &amp; Load Rating Lab</title>
+<meta name="description" content="Interactive educational bridge engineering lab: influence lines, moving loads, girder and deck analysis, prestress losses, bearings, simplified load rating, fatigue, scour screening and strict CSV regression. المطور مرتضى / Developer Mortada.">
+<style>
+:root{color-scheme:dark;--bg:#050b1d;--panel:rgba(13,30,64,.88);--panel2:rgba(10,24,52,.94);--ink:#e8f3ff;--mut:#a5c8ea;--em:#34d399;--sky:#7dd3fc;--vio:#a78bfa;--red:#ef4444;--amber:#fbbf24;--line:rgba(125,211,252,.35)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1100px 600px at 85% -5%,#0d3a2e 0,transparent 60%),radial-gradient(900px 550px at 5% 0,#2a1650 0,transparent 55%),var(--bg);color:var(--ink);line-height:1.65;overflow-x:hidden}
+#mzScroll{position:fixed;top:0;inset-inline-start:0;height:4px;width:0;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio));z-index:60}
+#mzGlow{position:fixed;width:340px;height:340px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(52,211,153,.16),transparent 65%);z-index:0;transform:translate(-50%,-50%);left:50%;top:20%}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:14px 16px 110px}
+.skip{position:absolute;inset-inline-start:8px;top:-60px;background:#0b2a4a;color:#fff;padding:8px 14px;border-radius:10px;z-index:70}
+.skip:focus{top:8px}
+nav{-webkit-backdrop-filter:blur(14px) saturate(1.4);position:sticky;top:8px;z-index:50;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;background:rgba(8,20,44,.9);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--line);border-radius:16px;padding:8px 10px}
+.navlinks{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin}
+#langBtn{flex:0 0 auto}
+nav a{color:var(--ink);text-decoration:none;padding:11px 10px;min-height:44px;display:inline-flex;align-items:center;border-radius:10px;font-size:.92rem;white-space:nowrap}
+nav a:hover,nav a:focus{background:rgba(56,189,248,.18)}
+.btn{cursor:pointer;border:1px solid rgba(52,211,153,.55);color:#04160f;font-weight:700;border-radius:12px;padding:9px 16px;min-height:44px;background:linear-gradient(100deg,var(--em),var(--sky),var(--vio),var(--em));background-size:240% 100%;animation:flow 6s linear infinite;position:relative;overflow:hidden;font:inherit;white-space:nowrap}
+.btn.ghost{background:rgba(14,32,66,.92);color:var(--ink);border-color:var(--line)}
+.btn{transition:filter .15s ease,transform .15s ease,opacity .15s ease}
+.btn:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(1px);filter:brightness(.95)}
+.btn:disabled{opacity:.45;cursor:not-allowed;animation:none}
+.chip{transition:background .15s ease,transform .15s ease,border-color .15s ease}
+.chip:hover{border-color:var(--em);background:rgba(20,50,90,.95)}
+.chip:active{transform:translateY(1px)}
+.sab-fab:hover{filter:brightness(1.1)}
+.sab-close:hover{border-color:var(--em);background:rgba(56,189,248,.15)}
+.card h2:hover .ic{transform:scale(1.15) rotate(-4deg)}
+.ic{transition:transform .2s ease}
+label.f input:hover:not(:disabled),label.f select:hover:not(:disabled),textarea:hover{border-color:rgba(125,211,252,.7)}
+label.f input:disabled,label.f select:disabled{opacity:.45;cursor:not-allowed;background:#0a1830}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--red)!important;box-shadow:0 0 0 2px rgba(239,68,68,.35)}
+tbody tr:nth-child(even){background:rgba(56,189,248,.05)}
+tbody tr:hover{background:rgba(52,211,153,.12)}
+footer a{display:inline-flex;align-items:center;min-height:44px;padding:6px 4px;border-radius:8px}
+footer a:hover{background:rgba(56,189,248,.15)}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 4.5s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}85%,100%{left:130%}}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@keyframes flow{to{background-position:240% 0}}
+.hero{margin-top:16px}
+.mz-scene{height:300px;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 78% 22%,#134e4a,#123a5e 45%,#07122b 78%);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.mz-scene canvas{width:100%;height:100%;display:block}
+h1{font-size:clamp(1.7rem,5vw,3rem);line-height:1.25;margin:18px 0 6px;background:linear-gradient(100deg,var(--em),var(--sky),var(--vio),var(--em));background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 7s linear infinite}
+.sub{color:var(--mut);font-size:1.05rem;margin:0 0 8px}
+.credit{font-weight:700}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 12px;margin:3px 2px;color:var(--sky);font-size:.88rem;background:rgba(14,32,66,.7)}
+.warn{border:1px solid rgba(251,191,36,.55);background:rgba(80,55,5,.35);border-radius:14px;padding:12px 16px;margin:14px 0}
+.card{scroll-margin-top:96px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;margin:22px 0;backdrop-filter:blur(10px);position:relative;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease}
+.card::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio),var(--em));background-size:240% 100%;animation:flow 8s linear infinite}
+.card h2{margin:0 0 6px;font-size:1.45rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ic{width:34px;height:34px;flex:0 0 34px;color:var(--em);animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.note{color:var(--mut);margin:4px 0 14px}
+.eq{background:rgba(6,18,40,.85);border:1px dashed rgba(125,211,252,.45);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:.95rem;overflow-x:auto}
+.eq code{color:var(--sky);direction:ltr;unicode-bidi:embed;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+label.f{display:block;background:var(--panel2);border:1px solid rgba(125,211,252,.22);border-radius:14px;padding:10px 12px}
+label.f span{display:block;font-size:.9rem;color:var(--mut);margin-bottom:6px}
+label.f input,label.f select{width:100%;background:#071633;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;min-height:44px}
+label.f input[type=checkbox]{width:26px;height:26px;min-height:26px;accent-color:var(--em)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin-top:16px}
+.out{background:linear-gradient(160deg,rgba(6,40,34,.9),rgba(10,24,52,.95));border:1px solid rgba(52,211,153,.4);border-radius:14px;padding:12px 14px}
+.out .k{color:var(--mut);font-size:.9rem}
+.out .v{font-size:1.5rem;font-weight:800;color:var(--em);direction:ltr;text-align:start;unicode-bidi:embed;overflow-wrap:anywhere}
+.out .u{color:var(--sky);font-size:.9rem;font-weight:600}
+.err{display:none;border:1px solid rgba(239,68,68,.6);background:rgba(80,10,10,.35);border-radius:12px;padding:10px 14px;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.err.show{display:block}
+.status{margin-top:12px;color:var(--sky);font-weight:600;overflow-wrap:anywhere}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:12px;margin-top:14px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px;position:relative;overflow:hidden;animation:pulseGlow 4.5s ease-in-out infinite}
+.kpi::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio));background-size:240% 100%;animation:flow 6s linear infinite}
+.kpi .k{color:var(--mut);font-size:.88rem;min-height:2.6em}
+.kpi .v{font-size:1.5rem;font-weight:800;background:linear-gradient(100deg,var(--em),var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent;direction:ltr;text-align:start;unicode-bidi:embed;overflow-wrap:anywhere}
+.kpi .u{color:var(--mut);font-size:.85rem}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 rgba(52,211,153,0)}50%{box-shadow:0 0 22px rgba(52,211,153,.28)}}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px;margin-top:16px}
+.chartbox{background:var(--panel2);border:1px solid rgba(125,211,252,.25);border-radius:16px;padding:12px}
+.chartbox h3{margin:0 0 8px;font-size:1rem}
+.chartbox canvas{width:100%;height:220px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.85rem;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
+.log{background:rgba(4,12,28,.9);border:1px solid rgba(125,211,252,.25);border-radius:14px;padding:10px 14px;margin-top:14px;max-height:180px;overflow-y:auto;font-size:.9rem}
+.log div{padding:3px 0;border-bottom:1px dashed rgba(125,211,252,.15)}
+.log div:last-child{border-bottom:none}
+.log time{color:var(--sky);direction:ltr;unicode-bidi:embed}
+.tblwrap{overflow-x:auto;margin-top:14px;border:1px solid rgba(125,211,252,.25);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.9rem}
+th,td{padding:7px 10px;text-align:end;border-bottom:1px solid rgba(125,211,252,.15);direction:ltr;unicode-bidi:embed;white-space:nowrap}
+th{color:var(--sky);background:rgba(10,24,52,.9);position:sticky;top:0}
+td:first-child,th:first-child{text-align:start}
+textarea{width:100%;min-height:150px;background:#071633;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:16px;direction:ltr;text-align:left}
+.rowbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+footer{margin-top:30px;border-top:1px solid var(--line);padding-top:18px;color:var(--mut)}
+footer a{color:var(--sky)}
+.sab-fab{position:fixed;bottom:18px;inset-inline-end:18px;z-index:80;width:68px;height:68px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 45%,#991b1b 100%);box-shadow:0 12px 32px rgba(239,68,68,.45);animation:bob 3s ease-in-out infinite;padding:0}
+.sab-fab .eye{position:absolute;top:24px;width:13px;height:17px;background:#fff;border-radius:50%;overflow:hidden}
+.sab-fab .eye.l{left:17px}.sab-fab .eye.r{right:17px}
+.sab-fab .pupil{position:absolute;width:7px;height:9px;background:#111827;border-radius:50%;left:3px;top:4px;transition:transform .08s linear}
+.sab-panel{position:fixed;bottom:96px;inset-inline-end:18px;z-index:81;width:min(390px,calc(100vw - 24px));height:min(560px,calc(100vh - 120px));height:min(560px,calc(100dvh - 120px));background:rgba(8,20,44,.97);border:1px solid var(--line);border-radius:20px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.sab-panel.open{display:flex}
+.sab-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.sab-head .ball{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 45%,#991b1b 100%);position:relative;flex:0 0 38px}
+.sab-head .ball i{position:absolute;top:13px;width:7px;height:10px;background:#fff;border-radius:50%}
+.sab-head .ball i:first-child{left:10px}.sab-head .ball i:last-child{right:10px}
+.sab-head h3{margin:0;font-size:1.05rem;flex:1}
+.sab-close{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;min-width:44px;min-height:44px;cursor:pointer;font:inherit}
+.sab-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.msg.bot{background:rgba(14,32,66,.95);border:1px solid rgba(125,211,252,.3);align-self:flex-start}
+.msg.user{background:linear-gradient(120deg,rgba(52,211,153,.3),rgba(125,211,252,.3));border:1px solid rgba(52,211,153,.45);align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 10px}
+.chip{min-height:44px;cursor:pointer;border:1px solid var(--line);background:rgba(14,32,66,.9);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:.88rem}
+.sab-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.sab-form input{flex:1;min-width:0;background:#071633;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;min-height:44px}
+@media (max-width:560px){.wrap{padding:10px 10px 110px}.card{padding:16px 14px}.mz-scene{height:230px}nav{top:4px}.sab-panel{inset-inline-end:12px;bottom:92px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}#mzGlow{display:none}}
+
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start}
+.tblwrap{overflow-x:auto}textarea{width:100%;min-height:90px;background:rgba(6,18,40,.9);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.err{color:#fca5a5;font-weight:700}.ok{color:var(--em);font-weight:700}.formula{direction:ltr;unicode-bidi:isolate;background:rgba(6,18,40,.75);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-x:auto;white-space:nowrap}
+.kpi .v,.out .v{font-variant-numeric:tabular-nums}
+.card{box-shadow:0 18px 44px rgba(0,0,0,.38),inset 0 1px 0 rgba(190,230,255,.08)}
+.card:hover{box-shadow:0 22px 54px rgba(0,0,0,.46),inset 0 1px 0 rgba(190,230,255,.12)}
+.kpi:nth-child(3n){animation-delay:1.2s}.kpi:nth-child(3n+1){animation-delay:.5s}
+footer{background:rgba(10,24,52,.72);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-top:22px}
+#howto ol{padding-inline-start:22px}#howto li{margin:8px 0}
+textarea{font-family:ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<div id="mzScroll"></div><div id="mzGlow" aria-hidden="true"></div>
+<div class="wrap">
+<a class="skip" href="#dashboard" data-i18n="skip">تخطَّ إلى لوحة التحكم</a>
+<nav aria-label="LAB 64">
+<div class="navlinks">
+<a href="#dashboard" data-i18n="navDash">لوحة التحكم</a>
+<a href="#m1" data-i18n="nav1">الأحمال المتحركة</a>
+<a href="#m2" data-i18n="nav2">العارضة</a>
+<a href="#m3" data-i18n="nav3">بلاطة السطح</a>
+<a href="#m4" data-i18n="nav4">الخرسانة المسبقة</a>
+<a href="#m5" data-i18n="nav5">المساند</a>
+<a href="#m6" data-i18n="nav6">تقييم الحمولة</a>
+<a href="#m7" data-i18n="nav7">الكلال</a>
+<a href="#m8" data-i18n="nav8">النحر</a>
+<a href="#m9" data-i18n="nav9">CSV</a>
+<a href="#howto" data-i18n="howTitle">طريقة الاستخدام</a>
+</div>
+<button class="btn ghost" id="langBtn" type="button">English</button>
+</nav>
+<header class="hero">
+<div class="mz-scene"><canvas id="heroCanvas" role="img" aria-label="مشهد جسر متحرك: شاحنة تعبر بحراً بسيطاً فوق نهر مع كابلات متوهجة"></canvas></div>
+<h1 data-i18n="title">LAB 64 — مختبر هندسة الجسور وتقييم الحمولة</h1>
+<p class="sub" data-i18n="subtitle">مختبر جامعي تفاعلي: خطوط التأثير والأحمال المتحركة، انحناء وقص العوارض، بلاطة السطح، الخرسانة مسبقة الإجهاد وخسائرها، المساند والتمدد الحراري، تقييم حمولة تعليمي مبسّط، الكلال، وفحص النحر — كلها محسوبة حياً في متصفحك.</p>
+<p class="credit"><span data-i18n="credit">المطور مرتضى / Developer Mortada</span> · Developer: MURTAZA · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS</p>
+<p><span class="badge" data-i18n="badge1">حسابات حقيقية في المتصفح</span> <span class="badge" data-i18n="badge2">نماذج مبسّطة موسومة صراحة</span> <span class="badge" data-i18n="badge3">عيّنات اصطناعية موسومة</span> <span class="badge" data-i18n="badge4">عربي RTL / English LTR</span></p>
+<div class="warn" data-i18n="disclaimer">تعليمي فقط: هذا المختبر ليس تصميم جسر، ولا تقييم حمولة رسمياً، ولا فحصاً إنشائياً، ولا تقييم سلامة. كل النماذج مبسّطة وموسومة داخل كل قسم، ولا تُستخدم لاتخاذ قرارات إنشائية أو مرورية حقيقية.</div>
+</header>
+<section class="card" id="dashboard" tabindex="-1">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span data-i18n="dashTitle">لوحة التحكم الحية — ١٤ مؤشراً</span></h2>
+<p class="note" data-i18n="dashNote">كل مؤشر محسوب حياً من مدخلاتك الحالية في الأقسام التسعة. غيّر أي قيمة وستتحدث اللوحة والرسوم فوراً.</p>
+<div class="kpis" id="kpiGrid"></div>
+<div class="charts">
+<div class="chartbox"><h3 data-i18n="chart1">خط التأثير للعزم عند المقطع + مغلف العزم الأقصى (kN·m)</h3><canvas id="chartInfluence" role="img" aria-label="رسم خط التأثير ومغلف العزم"></canvas>
+<div class="legend"><span><i style="background:#34d399"></i><span data-i18n="lgInf">خط تأثير العزم × أكبر محور</span></span><span><i style="background:#a78bfa"></i><span data-i18n="lgEnv">مغلف العزم الأقصى</span></span></div></div>
+<div class="chartbox"><h3 data-i18n="chart2">توزيع إجهاد الانحناء عبر عمق العارضة (MPa)</h3><canvas id="chartStress" role="img" aria-label="رسم توزيع إجهاد الانحناء"></canvas></div>
+<div class="chartbox"><h3 data-i18n="chart3">منحنى الكلال S–N (لوغاريتمي)</h3><canvas id="chartSN" role="img" aria-label="رسم منحنى الكلال"></canvas></div>
+</div>
+<div class="rowbtns">
+<button class="btn" id="expCsv" type="button" data-i18n="expCsv">تصدير النتائج CSV</button>
+<button class="btn ghost" id="expJson" type="button" data-i18n="expJson">تصدير JSON</button>
+</div>
+<h3 data-i18n="logTitle">سجل الأحداث</h3>
+<div class="log" id="eventLog" aria-live="polite"></div>
+</section>
+
+<section class="card" id="m1">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 17h20M4 17v3M20 17v3M6 13h5l2-4h4l1 4h2"/></svg><span data-i18n="m1Title">١ · خطوط التأثير والأحمال المتحركة</span></h2>
+<p class="note" data-i18n="m1Note">بحر بسيط الإسناد. خطوط تأثير دقيقة لرد الفعل والعزم والقص عند مقطع تختاره، وقطار محاور قابل للتحرير يُمسح على مواضع بخطوة ٠٫٠٥ م في الاتجاهين (مغلف العزم على مقاطع كل L/60) لإيجاد العزم والقص الأقصيين بدقة المسح، مع مقارنة بحمل موزع مكافئ. الافتراضي شاحنة تعليمية ٣٥/١٤٥/١٤٥ kN بتباعد ٤٫٣ م — ليست مركبة تصميم رسمية.</p>
+<div class="eq" tabindex="0"><code>η_M(x,a)= x(L−a)/L (a≥x) · η_V: −x/L | (L−x)/L · M=Σ P_i·η_M(x,a_i) · M_UDL=w·x(L−x)/2</code></div>
+<div class="grid">
+<label class="f"><span data-i18n="inSpan">طول البحر L (m)</span><input id="spanL" type="number" step="any" value="30"></label>
+<label class="f"><span data-i18n="inSection">موضع المقطع x من المسند الأيسر (m)</span><input id="sectionX" type="number" step="any" value="15"></label>
+<label class="f"><span data-i18n="inAxles">أحمال المحاور (kN، مفصولة بفواصل)</span><input id="axleLoads" type="text" value="35,145,145" dir="ltr"></label>
+<label class="f"><span data-i18n="inSpacing">تباعد المحاور (m، مفصول بفواصل)</span><input id="axleSpacing" type="text" value="4.3,4.3" dir="ltr"></label>
+<label class="f"><span data-i18n="inUdl">الحمل الموزع المكافئ w (kN/m)</span><input id="udlW" type="number" step="any" value="9.3"></label>
+</div>
+<div class="res" id="res1"></div><div class="err" id="err1" role="alert"></div>
+</section>
+
+<section class="card" id="m2">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16M4 19h16M12 5v14M8 9h8M8 15h8"/></svg><span data-i18n="m2Title">٢ · انحناء وقص العارضة</span></h2>
+<p class="note" data-i18n="m2Note">خصائص مقطع مستطيل أو T أو I مركّب فولاذ–خرسانة بمقطع محوّل (عرض البلاطة ÷ n حيث n=Es/Ec). إجهاد انحناء σ=My/I وقص τ=VQ/(It) عند المحور المحايد، وانحرافات مرنة خطية على بحر القسم ١ (حمل مركز عند المنتصف) — تعليمي، بلا فحص انبعاج أو قص مسامير أو مراحل إنشاء.</p>
+<div class="eq" tabindex="0"><code>ȳ=ΣA_i y_i/ΣA_i · I=Σ(bh³/12+A_i d_i²) · σ=M·y/I · τ=V·Q_NA/(I·t_w) · δ_UDL=5wL⁴/(384EI)</code></div>
+<div class="grid">
+<label class="f"><span data-i18n="inSecType">نوع المقطع</span><select id="secType"><option value="composite" data-i18n="secComp">I مركّب فولاذ–خرسانة (محوّل)</option><option value="tee" data-i18n="secTee">T خرساني</option><option value="rect" data-i18n="secRect">مستطيل</option></select></label>
+<label class="f"><span data-i18n="inBfTop">عرض الشفة العلوية (mm)</span><input id="bfTop" type="number" step="any" value="400"></label>
+<label class="f"><span data-i18n="inTfTop">سمك الشفة العلوية (mm)</span><input id="tfTop" type="number" step="any" value="25"></label>
+<label class="f"><span data-i18n="inHw">ارتفاع الجذع الصافي (mm)</span><input id="hw" type="number" step="any" value="1150"></label>
+<label class="f"><span data-i18n="inTw">سمك الجذع (mm)</span><input id="tw" type="number" step="any" value="14"></label>
+<label class="f"><span data-i18n="inBfBot">عرض الشفة السفلية (mm)</span><input id="bfBot" type="number" step="any" value="450"></label>
+<label class="f"><span data-i18n="inTfBot">سمك الشفة السفلية (mm)</span><input id="tfBot" type="number" step="any" value="32"></label>
+<label class="f"><span data-i18n="inSlabW">عرض بلاطة السطح الفعّال (mm)</span><input id="slabW" type="number" step="any" value="2400"></label>
+<label class="f"><span data-i18n="inSlabT">سمك البلاطة (mm)</span><input id="slabT" type="number" step="any" value="220"></label>
+<label class="f"><span data-i18n="inEs">معامل مرونة الفولاذ Es (GPa)</span><input id="esGpa" type="number" step="any" value="200"></label>
+<label class="f"><span data-i18n="inEc">معامل مرونة الخرسانة Ec (GPa)</span><input id="ecGpa" type="number" step="any" value="30"></label>
+<label class="f"><span data-i18n="inFy">إجهاد خضوع الفولاذ fy (MPa)</span><input id="fyMpa" type="number" step="any" value="355"></label>
+<label class="f"><span data-i18n="inM">عزم الانحناء M (kN·m)</span><input id="girderM" type="number" step="any" value="3200"></label>
+<label class="f"><span data-i18n="inV">قوة القص V (kN)</span><input id="girderV" type="number" step="any" value="850"></label>
+<label class="f"><span data-i18n="inWdef">حمل موزع للانحراف w (kN/m)</span><input id="deflW" type="number" step="any" value="28"></label>
+<label class="f"><span data-i18n="inPdef">حمل مركز للانحراف P (kN)</span><input id="deflP" type="number" step="any" value="290"></label>
+</div>
+<div class="res" id="res2"></div><div class="err" id="err2" role="alert"></div>
+</section>
+
+<section class="card" id="m3">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9h18M5 9v6M12 9v6M19 9v6M3 15h18"/></svg><span data-i18n="m3Title">٣ · بلاطة السطح</span></h2>
+<p class="note" data-i18n="m3Note">شريط أحادي الاتجاه بمعاملات عزم مبسّطة موسومة قابلة للتحرير (ليست طريقة AASHTO التجريبية ولا خطوط خضوع)، قص ثقب مبسّط موسوم، حديد تسليح من Mu بكتلة ويتني، وتباعد ضبط شقوق مبسّط موسوم.</p>
+<div class="eq" tabindex="0"><code>M=c·P·s/E_strip · v_c=0.33√f′c (simplified) · M_u=φA_s f_y(d−a/2), a=A_s f_y/(0.85f′c b)</code></div>
+<div class="grid">
+<label class="f"><span data-i18n="inSlabSpan">بحر البلاطة بين العوارض s (m)</span><input id="slabSpan" type="number" step="any" value="2.4"></label>
+<label class="f"><span data-i18n="inSlabH">سمك البلاطة h (mm)</span><input id="slabH" type="number" step="any" value="220"></label>
+<label class="f"><span data-i18n="inCover">الغطاء الخرساني (mm)</span><input id="cover" type="number" step="any" value="40"></label>
+<label class="f"><span data-i18n="inBarDia">قطر القضيب (mm)</span><input id="barDia" type="number" step="any" value="16"></label>
+<label class="f"><span data-i18n="inFc">مقاومة الخرسانة f′c (MPa)</span><input id="fcMpa" type="number" step="any" value="35"></label>
+<label class="f"><span data-i18n="inFySlab">خضوع حديد التسليح fy (MPa)</span><input id="fySlab" type="number" step="any" value="420"></label>
+<label class="f"><span data-i18n="inWheel">حمل العجلة P (kN)</span><input id="wheelP" type="number" step="any" value="72.5"></label>
+<label class="f"><span data-i18n="inStrip">عرض الشريط الفعّال E (m)</span><input id="stripW" type="number" step="any" value="1.8"></label>
+<label class="f"><span data-i18n="inCpos">معامل العزم الموجب المبسّط c+</span><input id="cPos" type="number" step="any" value="0.16"></label>
+<label class="f"><span data-i18n="inCneg">معامل العزم السالب المبسّط c−</span><input id="cNeg" type="number" step="any" value="0.12"></label>
+<label class="f"><span data-i18n="inPatchA">طول رقعة التماس (mm)</span><input id="patchA" type="number" step="any" value="510"></label>
+<label class="f"><span data-i18n="inPatchB">عرض رقعة التماس (mm)</span><input id="patchB" type="number" step="any" value="250"></label>
+<label class="f"><span data-i18n="inPhi">معامل المقاومة φ</span><input id="phiSlab" type="number" step="any" value="0.9"></label>
+<label class="f"><span data-i18n="inGammaSlab">معامل حمل العجلة γ</span><input id="gammaSlab" type="number" step="any" value="1.75"></label>
+</div>
+<div class="res" id="res3"></div><div class="err" id="err3" role="alert"></div>
+</section>
+
+<section class="card" id="m4">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12h18M6 8l3 4-3 4M18 8l-3 4 3 4"/></svg><span data-i18n="m4Title">٤ · الخرسانة مسبقة الإجهاد (مبسّط موسوم)</span></h2>
+<p class="note" data-i18n="m4Note">مقطع مستطيل مبسّط: إجهادات أعلى/أسفل عند النقل والخدمة (الشد موجب)، خسائر مفصّلة بصيغ مبسّطة موسومة (قصر مرن، زحف، انكماش، استرخاء — ليست طريقة AASHTO التفصيلية)، وتقدير تحدّب لوتر مستقيم على بحر القسم ١ (ΔCR بمعامل ٠٫٨٥ مبسّط). بلا فحص حدود إجهاد كودية.</p>
+<div class="eq" tabindex="0"><code>σ=−P/A ∓ P·e·c/I ± M·c/I (tension +) · ΔES=(E_s/E_c)f_cgp · ΔSH=ε_sh·E_s · camber≈P_e eL²/(8E_cI)−5wL⁴/(384E_cI)</code></div>
+<div class="grid">
+<label class="f"><span data-i18n="inPsB">عرض المقطع b (m)</span><input id="psB" type="number" step="any" value="0.6"></label>
+<label class="f"><span data-i18n="inPsH">عمق المقطع h (m)</span><input id="psH" type="number" step="any" value="1.4"></label>
+<label class="f"><span data-i18n="inP0">قوة الشد الابتدائية P₀ (kN)</span><input id="p0" type="number" step="any" value="4200"></label>
+<label class="f"><span data-i18n="inEcc">اللامركزية e أسفل المركز (m)</span><input id="ecc" type="number" step="any" value="0.45"></label>
+<label class="f"><span data-i18n="inFpi">إجهاد الشد الابتدائي f_pi (MPa)</span><input id="fpi" type="number" step="any" value="1395"></label>
+<label class="f"><span data-i18n="inEps">معامل مرونة الحديد E_s (GPa)</span><input id="epsGpa" type="number" step="any" value="195"></label>
+<label class="f"><span data-i18n="inEci">معامل مرونة الخرسانة عند النقل (GPa)</span><input id="eciGpa" type="number" step="any" value="28"></label>
+<label class="f"><span data-i18n="inFcgp">إجهاد الخرسانة عند مستوى الحديد f_cgp (MPa)</span><input id="fcgp" type="number" step="any" value="8.25"></label>
+<label class="f"><span data-i18n="inCreep">معامل الزحف φ</span><input id="creepPhi" type="number" step="any" value="1.9"></label>
+<label class="f"><span data-i18n="inShrink">انفعال الانكماش ε_sh (ميكروانفعال)</span><input id="shrinkMicro" type="number" step="any" value="400"></label>
+<label class="f"><span data-i18n="inRelax">الاسترخاء (% من f_pi)</span><input id="relaxPct" type="number" step="any" value="2.5"></label>
+<label class="f"><span data-i18n="inMdead">عزم الحمل الميت عند النقل (kN·m)</span><input id="mDead" type="number" step="any" value="900"></label>
+<label class="f"><span data-i18n="inMlive">عزم الحمل الحي الإضافي (kN·m)</span><input id="mLivePs" type="number" step="any" value="1100"></label>
+<label class="f"><span data-i18n="inWdead">حمل ميت موزع للتحدّب w (kN/m)</span><input id="wDead" type="number" step="any" value="8"></label>
+</div>
+<div class="res" id="res4"></div><div class="err" id="err4" role="alert"></div>
+</section>
+
+<section class="card" id="m5">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h18M7 8v4h10V8M5 16h14M7 20h10"/></svg><span data-i18n="m5Title">٥ · المساند والتمدد الحراري</span></h2>
+<p class="note" data-i18n="m5Note">حركة حرارية ΔL=αLΔT، انفعال قص مسند مطاطي مبسّط موسوم، طلب دوران/إزاحة، وتحجيم فجوة مفصل تمدد — تعليمي، بلا فحص استقرار أو رفع أو أحمال زلزالية.</p>
+<div class="eq" tabindex="0"><code>ΔL=α·L_exp·ΔT · γ=ΔL/t_e · τ=G·γ · gap_req=α·L_exp·ΔT_range+tol</code></div>
+<div class="grid">
+<label class="f"><span data-i18n="inLexp">طول التمدد L_exp (m)</span><input id="lExp" type="number" step="any" value="60"></label>
+<label class="f"><span data-i18n="inAlpha">معامل التمدد α (ميكرو/°م)</span><input id="alphaMicro" type="number" step="any" value="12"></label>
+<label class="f"><span data-i18n="inDt">تغيّر الحرارة ΔT (°م)</span><input id="dTemp" type="number" step="any" value="35"></label>
+<label class="f"><span data-i18n="inDtRange">المدى الحراري الكلي (°م)</span><input id="dTempRange" type="number" step="any" value="70"></label>
+<label class="f"><span data-i18n="inRot">دوران طرف العارضة θ (mrad)</span><input id="rotMrad" type="number" step="any" value="4"></label>
+<label class="f"><span data-i18n="inBearA">طول المسند باتجاه الحركة (mm)</span><input id="bearA" type="number" step="any" value="450"></label>
+<label class="f"><span data-i18n="inBearB">عرض المسند (mm)</span><input id="bearB" type="number" step="any" value="600"></label>
+<label class="f"><span data-i18n="inTe">سمك المطاط الكلي t_e (mm)</span><input id="tElast" type="number" step="any" value="66"></label>
+<label class="f"><span data-i18n="inG">معامل قص المطاط G (MPa)</span><input id="gMpa" type="number" step="any" value="0.9"></label>
+<label class="f"><span data-i18n="inHoriz">قوة أفقية H (kN)</span><input id="horizKn" type="number" step="any" value="120"></label>
+<label class="f"><span data-i18n="inVert">رد فعل عمودي (kN)</span><input id="vertKn" type="number" step="any" value="1800"></label>
+<label class="f"><span data-i18n="inTol">سماحية تركيب المفصل (mm)</span><input id="jointTol" type="number" step="any" value="15"></label>
+</div>
+<div class="res" id="res5"></div><div class="err" id="err5" role="alert"></div>
+</section>
+
+<section class="card" id="m6">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v18M5 7l7-4 7 4M5 7l-2 6a4 4 0 0 0 8 0L9 7M19 7l-2 6a4 4 0 0 0 8 0l-4-6" transform="translate(-3 0)"/></svg><span data-i18n="m6Title">٦ · تقييم الحمولة التعليمي المبسّط</span></h2>
+<p class="note" data-i18n="m6Note">معامل تقييم مبسّط موسوم بأسلوب LRFR — ليس تقييماً رسمياً ولا يصلح للنشر أو التحديد المروري. السعة C والعزوم وعوامل الحمل كلها مدخلاتك؛ مقارنة بأسلوب الجرد/التشغيل بمعامل حي مختلف.</p>
+<div class="eq" tabindex="0"><code>RF=(C−γ_DC·DC−γ_DW·DW)/(γ_L·LL·(1+IM))</code></div>
+<div class="grid">
+<label class="f"><span data-i18n="inCap">السعة C (kN·m)</span><input id="capC" type="number" step="any" value="7600"></label>
+<label class="f"><span data-i18n="inDc">عزم DC (kN·m)</span><input id="dcM" type="number" step="any" value="2100"></label>
+<label class="f"><span data-i18n="inDw">عزم DW (kN·m)</span><input id="dwM" type="number" step="any" value="350"></label>
+<label class="f"><span data-i18n="inLl">عزم الحمل الحي LL (kN·m)</span><input id="llM" type="number" step="any" value="1450"></label>
+<label class="f"><span data-i18n="inGdc">γ_DC</span><input id="gDc" type="number" step="any" value="1.25"></label>
+<label class="f"><span data-i18n="inGdw">γ_DW</span><input id="gDw" type="number" step="any" value="1.5"></label>
+<label class="f"><span data-i18n="inGlInv">γ_L بأسلوب الجرد (مبسّط)</span><input id="gLInv" type="number" step="any" value="1.75"></label>
+<label class="f"><span data-i18n="inGlOp">γ_L بأسلوب التشغيل (مبسّط)</span><input id="gLOp" type="number" step="any" value="1.35"></label>
+<label class="f"><span data-i18n="inIm">بدل الصدم IM (%)</span><input id="imPct" type="number" step="any" value="33"></label>
+</div>
+<div class="res" id="res6"></div><div class="err" id="err6" role="alert"></div>
+</section>
+
+<section class="card" id="m7">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l6 6-4 3 8 7M14 4l-3 5 6 3"/></svg><span data-i18n="m7Title">٧ · الكلال والكسر (مبسّط موسوم)</span></h2>
+<p class="note" data-i18n="m7Note">منحنى فئة تفصيل N=A/Sr^m بقيم A تعليمية قابلة للتحرير، وضرر ماينر من طيف شاحنات تدخله، وعمر متبقٍ تقديري — بلا فحص عتبة كلال أو كسر أو فحص فعلي.</p>
+<div class="eq" tabindex="0"><code>N=A/S_r^m · D_year=Σ n_i/N_i · life≈1/D_year</code></div>
+<div class="grid">
+<label class="f"><span data-i18n="inCat">فئة التفصيل التعليمية</span><select id="fatCat"><option value="B">B</option><option value="C" selected>C</option><option value="D">D</option><option value="E">E</option><option value="custom" data-i18n="catCustom">مخصص (حرّر A و m)</option></select></label>
+<label class="f"><span data-i18n="inFatA">ثابت المنحنى A (MPa^m)</span><input id="fatA" type="number" step="any" value="1442000000000"></label>
+<label class="f"><span data-i18n="inFatM">أس المنحنى m</span><input id="fatM" type="number" step="any" value="3"></label>
+</div>
+<label class="f"><span data-i18n="inSpectrum">طيف الشاحنات: كل سطر «مدى إجهاد MPa,عدد/سنة»</span><textarea id="spectrum" dir="ltr">55,40000
+40,120000
+28,300000
+18,600000</textarea></label>
+<div class="res" id="res7"></div><div class="err" id="err7" role="alert"></div>
+</section>
+
+<section class="card" id="m8">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 10c3-2 6 2 9 0s6 2 9 0M12 3v9M8 21h8M12 12v9"/></svg><span data-i18n="m8Title">٨ · فحص النحر والهيدروليكا (فرز مبسّط موسوم)</span></h2>
+<p class="note" data-i18n="m8Note">فرز تعليمي فقط: معادلة نحر ركيزة بأسلوب HEC-18 CSU مبسّطة موسومة ونحر انقباض مبسّط موسوم — ليس تصميم نحر ولا تقييم أساسات. الهامش مقارنة بعمق أساس تدخله.</p>
+<div class="eq" tabindex="0"><code>V=Q/(B·y₁) · Fr=V/√(g·y₁) · y_s=2K₁K₂a^0.65 y₁^0.35 Fr^0.43 (simplified screening)</code></div>
+<div class="grid">
+<label class="f"><span data-i18n="inQ">التصريف Q (m³/s)</span><input id="flowQ" type="number" step="any" value="420"></label>
+<label class="f"><span data-i18n="inChanB">عرض القناة B (m)</span><input id="chanB" type="number" step="any" value="70"></label>
+<label class="f"><span data-i18n="inY1">عمق الجريان y₁ (m)</span><input id="depthY1" type="number" step="any" value="3.2"></label>
+<label class="f"><span data-i18n="inPierA">عرض الركيزة a (m)</span><input id="pierA" type="number" step="any" value="1.6"></label>
+<label class="f"><span data-i18n="inK1">عامل شكل الركيزة K₁</span><input id="k1" type="number" step="any" value="1.0"></label>
+<label class="f"><span data-i18n="inK2">عامل زاوية الهجوم K₂</span><input id="k2" type="number" step="any" value="1.1"></label>
+<label class="f"><span data-i18n="inContract">نسبة عرض الانقباض B₂/B₁ (٠–١)</span><input id="contractRatio" type="number" step="any" value="0.85"></label>
+<label class="f"><span data-i18n="inFound">عمق الأساس أسفل القاع (m)</span><input id="foundDepth" type="number" step="any" value="6.5"></label>
+</div>
+<div class="res" id="res8"></div><div class="err" id="err8" role="alert"></div>
+</section>
+
+<section class="card" id="m9">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h14v18H5zM5 9h14M12 9v12"/></svg><span data-i18n="m9Title">٩ · استيراد CSV صارم — قياسات فحص/انحراف</span></h2>
+<p class="note" data-i18n="m9Note">الأعمدة المطلوبة بالضبط: load_kN,deflection_mm وعمود اختياري strain_micro. تحليل صارم: تُرفض الصفوف المشوهة بأرقام أسطرها، بلا تحويل صامت، حد ٢٠٠KB و٥٠٠٠ صف. انحدار خطي انحراف مقابل حمل مع R² وإحصاء بواقٍ. العيّنة اصطناعية موسومة.</p>
+<div class="eq" tabindex="0"><code>deflection = a + b·load · R²=1−SS_res/SS_tot</code></div>
+<label class="f"><span data-i18n="inCsv">نص CSV</span><textarea id="csvText" dir="ltr" placeholder="load_kN,deflection_mm,strain_micro"></textarea></label>
+<div class="rowbtns">
+<button class="btn" id="csvAnalyze" type="button" data-i18n="csvAnalyze">حلّل CSV</button>
+<button class="btn ghost" id="csvSample" type="button" data-i18n="csvSample">حمّل عيّنة اصطناعية موسومة</button>
+<button class="btn ghost" id="csvFileBtn" type="button" data-i18n="csvFile">اختر ملفاً</button>
+<button class="btn ghost" id="csvReset" type="button" data-i18n="csvReset">مسح</button>
+<input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+</div>
+<div class="status" id="csvStatus" role="status"></div>
+<div class="res" id="res9"></div><div class="err" id="err9" role="alert"></div>
+</section>
+
+<section class="card" id="howto">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span data-i18n="howTitle">طريقة الاستخدام</span></h2>
+<ol>
+<li data-i18n="how1">ابدأ بلوحة التحكم: ١٤ مؤشراً حياً من كل الأقسام.</li>
+<li data-i18n="how2">عدّل البحر والمحاور في القسم ١ وشاهد خط التأثير والمغلف يتحدثان.</li>
+<li data-i18n="how3">جرّب أنواع مقاطع العارضة في القسم ٢ وقارن الإجهاد والانحراف.</li>
+<li data-i18n="how4">مرّ على البلاطة والخرسانة المسبقة والمساند وتقييم الحمولة والكلال والنحر — كل نموذج مبسّط موسوم بحدوده.</li>
+<li data-i18n="how5">الصق قياساتك في القسم ٩ أو حمّل العيّنة الاصطناعية الموسومة، ثم صدّر النتائج CSV/JSON من اللوحة.</li>
+<li data-i18n="how6">اسأل صابونة AI (الكرة الحمراء) عن أي مؤشر أو قسم — تجيب من بياناتك الحية محلياً.</li>
+</ol>
+</section>
+
+<footer>
+<p><strong data-i18n="credit">المطور مرتضى / Developer Mortada</strong> · Developer: MURTAZA · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 64</p>
+<p><span data-i18n="contact">التواصل:</span> Instagram <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> · <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></p>
+<p><a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" target="_blank" rel="noopener" data-i18n="labsPlatform">المنصة الموحدة للمختبرات</a> · <a href="https://murtaza-omr.github.io/" target="_blank" rel="noopener" data-i18n="mortadaPlatform">منصة المطور مرتضى</a></p>
+<p data-i18n="footNote">تعليمي فقط — ليس تصميم جسر ولا تقييم حمولة رسمياً ولا فحص سلامة.</p>
+</footer>
+</div>
+
+<button class="sab-fab" id="sabFab" type="button" aria-label="صابونة AI" aria-haspopup="dialog" aria-expanded="false" aria-controls="sabPanel">
+<span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span>
+</button>
+<div class="sab-panel" id="sabPanel" role="dialog" aria-modal="false" aria-label="Sabouna AI">
+<div class="sab-head"><div class="ball" aria-hidden="true"><i></i><i></i></div><h3 data-i18n="sabName">صابونة AI</h3><button class="sab-close" id="sabClose" type="button" aria-label="Close">✕</button></div>
+<div class="sab-msgs" id="sabMsgs" aria-live="polite"></div>
+<div class="chips" id="sabChips"></div>
+<form class="sab-form" id="sabForm"><input id="sabInput" type="text" autocomplete="off" aria-label="رسالتك إلى صابونة AI"><button class="btn" type="submit" data-i18n="sabSend">إرسال</button></form>
+</div>
+
+<script>
+"use strict";
+/* LAB 64 — Bridge Engineering & Load Rating Lab. All calculations run locally.
+   Simplified educational models are labelled in the UI and docs/MODEL_NOTES.md. */
+const $=id=>document.getElementById(id);
+let lang="ar";
+const I18N={
+ar:{skip:"تخطَّ إلى لوحة التحكم",navDash:"لوحة التحكم",nav1:"الأحمال المتحركة",nav2:"العارضة",nav3:"بلاطة السطح",nav4:"الخرسانة المسبقة",nav5:"المساند",nav6:"تقييم الحمولة",nav7:"الكلال",nav8:"النحر",nav9:"CSV",
+title:"LAB 64 — مختبر هندسة الجسور وتقييم الحمولة",subtitle:"مختبر جامعي تفاعلي: خطوط التأثير والأحمال المتحركة، انحناء وقص العوارض، بلاطة السطح، الخرسانة مسبقة الإجهاد وخسائرها، المساند والتمدد الحراري، تقييم حمولة تعليمي مبسّط، الكلال، وفحص النحر — كلها محسوبة حياً في متصفحك.",
+credit:"المطور مرتضى / Developer Mortada",badge1:"حسابات حقيقية في المتصفح",badge2:"نماذج مبسّطة موسومة صراحة",badge3:"عيّنات اصطناعية موسومة",badge4:"عربي RTL / English LTR",
+disclaimer:"تعليمي فقط: هذا المختبر ليس تصميم جسر، ولا تقييم حمولة رسمياً، ولا فحصاً إنشائياً، ولا تقييم سلامة. كل النماذج مبسّطة وموسومة داخل كل قسم، ولا تُستخدم لاتخاذ قرارات إنشائية أو مرورية حقيقية.",
+dashTitle:"لوحة التحكم الحية — ١٤ مؤشراً",dashNote:"كل مؤشر محسوب حياً من مدخلاتك الحالية في الأقسام التسعة (R² ينتظر تحليل CSV في القسم ٩). غيّر أي قيمة وستتحدث اللوحة والرسوم فوراً.",
+chart1:"خط التأثير للعزم عند المقطع + مغلف العزم الأقصى (kN·m)",chart2:"توزيع إجهاد الانحناء عبر عمق العارضة (MPa)",chart3:"منحنى الكلال S–N المبسّط (لوغاريتمي)",lgInf:"خط تأثير العزم × أكبر محور",lgEnv:"مغلف العزم الأقصى",
+expCsv:"تصدير النتائج CSV",expJson:"تصدير JSON",logTitle:"سجل الأحداث",
+m1Title:"١ · خطوط التأثير والأحمال المتحركة",m1Note:"بحر بسيط الإسناد. خطوط تأثير دقيقة لرد الفعل والعزم والقص عند مقطع تختاره، وقطار محاور قابل للتحرير يُمسح على مواضع بخطوة ٠٫٠٥ م في الاتجاهين (مغلف العزم على مقاطع كل L/60) لإيجاد العزم والقص الأقصيين بدقة المسح، مع مقارنة بحمل موزع مكافئ. الافتراضي شاحنة تعليمية ٣٥/١٤٥/١٤٥ kN بتباعد ٤٫٣ م — ليست مركبة تصميم رسمية.",
+inSpan:"طول البحر L (m)",inSection:"موضع المقطع x من المسند الأيسر (m)",inAxles:"أحمال المحاور (kN، مفصولة بفواصل)",inSpacing:"تباعد المحاور (m، مفصول بفواصل)",inUdl:"الحمل الموزع المكافئ w (kN/m)",
+m2Title:"٢ · انحناء وقص العارضة",m2Note:"خصائص مقطع مستطيل أو T أو I مركّب فولاذ–خرسانة بمقطع محوّل (عرض البلاطة ÷ n حيث n=Es/Ec). إجهاد انحناء σ=My/I وقص τ=VQ/(It) عند المحور المحايد، وانحرافات مرنة خطية على بحر القسم ١ (حمل مركز عند المنتصف) — تعليمي، بلا فحص انبعاج أو قص مسامير أو مراحل إنشاء.",
+inSecType:"نوع المقطع",secComp:"I مركّب فولاذ–خرسانة (محوّل)",secTee:"T خرساني",secRect:"مستطيل",inBfTop:"عرض الشفة العلوية (mm)",inTfTop:"سمك الشفة العلوية (mm)",inHw:"ارتفاع الجذع الصافي (mm)",inTw:"سمك الجذع (mm)",inBfBot:"عرض الشفة السفلية (mm)",inTfBot:"سمك الشفة السفلية (mm)",inSlabW:"عرض بلاطة السطح الفعّال (mm)",inSlabT:"سمك البلاطة (mm)",inEs:"معامل مرونة الفولاذ Es (GPa)",inEc:"معامل مرونة الخرسانة Ec (GPa)",inFy:"إجهاد خضوع الفولاذ fy (MPa)",inM:"عزم الانحناء M (kN·m)",inV:"قوة القص V (kN)",inWdef:"حمل موزع للانحراف w (kN/m)",inPdef:"حمل مركز للانحراف P (kN)",
+m3Title:"٣ · بلاطة السطح",m3Note:"شريط أحادي الاتجاه بمعاملات عزم مبسّطة موسومة قابلة للتحرير (ليست طريقة AASHTO التجريبية ولا خطوط خضوع)، قص ثقب مبسّط موسوم، حديد تسليح من Mu بكتلة ويتني، وتباعد ضبط شقوق مبسّط موسوم.",
+inSlabSpan:"بحر البلاطة بين العوارض s (m)",inSlabH:"سمك البلاطة h (mm)",inCover:"الغطاء الخرساني (mm)",inBarDia:"قطر القضيب (mm)",inFc:"مقاومة الخرسانة f′c (MPa)",inFySlab:"خضوع حديد التسليح fy (MPa)",inWheel:"حمل العجلة P (kN)",inStrip:"عرض الشريط الفعّال E (m)",inCpos:"معامل العزم الموجب المبسّط c+",inCneg:"معامل العزم السالب المبسّط c−",inPatchA:"طول رقعة التماس (mm)",inPatchB:"عرض رقعة التماس (mm)",inPhi:"معامل المقاومة φ",inGammaSlab:"معامل حمل العجلة γ",
+m4Title:"٤ · الخرسانة مسبقة الإجهاد (مبسّط موسوم)",m4Note:"مقطع مستطيل مبسّط: إجهادات أعلى/أسفل عند النقل والخدمة (الشد موجب)، خسائر مفصّلة بصيغ مبسّطة موسومة (قصر مرن، زحف، انكماش، استرخاء — ليست طريقة AASHTO التفصيلية)، وتقدير تحدّب لوتر مستقيم على بحر القسم ١ (ΔCR بمعامل ٠٫٨٥ مبسّط). بلا فحص حدود إجهاد كودية.",
+inPsB:"عرض المقطع b (m)",inPsH:"عمق المقطع h (m)",inP0:"قوة الشد الابتدائية P₀ (kN)",inEcc:"اللامركزية e أسفل المركز (m)",inFpi:"إجهاد الشد الابتدائي f_pi (MPa)",inEps:"معامل مرونة الحديد E_s (GPa)",inEci:"معامل مرونة الخرسانة عند النقل (GPa)",inFcgp:"إجهاد الخرسانة عند مستوى الحديد f_cgp (MPa)",inCreep:"معامل الزحف φ",inShrink:"انفعال الانكماش ε_sh (ميكروانفعال)",inRelax:"الاسترخاء (% من f_pi)",inMdead:"عزم الحمل الميت عند النقل (kN·m)",inMlive:"عزم الحمل الحي الإضافي (kN·m)",inWdead:"حمل ميت موزع للتحدّب w (kN/m)",
+m5Title:"٥ · المساند والتمدد الحراري",m5Note:"حركة حرارية ΔL=αLΔT، انفعال قص مسند مطاطي مبسّط موسوم، طلب دوران/إزاحة، وتحجيم فجوة مفصل تمدد — تعليمي، بلا فحص استقرار أو رفع أو أحمال زلزالية.",
+inLexp:"طول التمدد L_exp (m)",inAlpha:"معامل التمدد α (ميكرو/°م)",inDt:"تغيّر الحرارة ΔT (°م)",inDtRange:"المدى الحراري الكلي (°م)",inRot:"دوران طرف العارضة θ (mrad)",inBearA:"طول المسند باتجاه الحركة (mm)",inBearB:"عرض المسند (mm)",inTe:"سمك المطاط الكلي t_e (mm)",inG:"معامل قص المطاط G (MPa)",inHoriz:"قوة أفقية H (kN)",inVert:"رد فعل عمودي (kN)",inTol:"سماحية تركيب المفصل (mm)",
+m6Title:"٦ · تقييم الحمولة التعليمي المبسّط",m6Note:"معامل تقييم مبسّط موسوم بأسلوب LRFR — ليس تقييماً رسمياً ولا يصلح للنشر أو التحديد المروري. السعة C والعزوم وعوامل الحمل كلها مدخلاتك؛ مقارنة بأسلوب الجرد/التشغيل بمعامل حي مختلف.",
+inCap:"السعة C (kN·m)",inDc:"عزم DC (kN·m)",inDw:"عزم DW (kN·m)",inLl:"عزم الحمل الحي LL (kN·m)",inGdc:"γ_DC",inGdw:"γ_DW",inGlInv:"γ_L بأسلوب الجرد (مبسّط)",inGlOp:"γ_L بأسلوب التشغيل (مبسّط)",inIm:"بدل الصدم IM (%)",
+m7Title:"٧ · الكلال والكسر (مبسّط موسوم)",m7Note:"منحنى فئة تفصيل N=A/Sr^m بقيم A تعليمية قابلة للتحرير، وضرر ماينر من طيف شاحنات تدخله، وعمر متبقٍ تقديري — بلا فحص عتبة كلال أو كسر أو فحص فعلي.",
+inCat:"فئة التفصيل التعليمية",catCustom:"مخصص (حرّر A و m)",inFatA:"ثابت المنحنى A (MPa^m)",inFatM:"أس المنحنى m",inSpectrum:"طيف الشاحنات: كل سطر «مدى إجهاد MPa,عدد/سنة»",
+m8Title:"٨ · فحص النحر والهيدروليكا (فرز مبسّط موسوم)",m8Note:"فرز تعليمي فقط: معادلة نحر ركيزة بأسلوب HEC-18 CSU مبسّطة موسومة ونحر انقباض مبسّط موسوم — ليس تصميم نحر ولا تقييم أساسات. الهامش مقارنة بعمق أساس تدخله.",
+inQ:"التصريف Q (m³/s)",inChanB:"عرض القناة B (m)",inY1:"عمق الجريان y₁ (m)",inPierA:"عرض الركيزة a (m)",inK1:"عامل شكل الركيزة K₁",inK2:"عامل زاوية الهجوم K₂",inContract:"نسبة عرض الانقباض B₂/B₁ (٠–١)",inFound:"عمق الأساس أسفل القاع (m)",
+m9Title:"٩ · استيراد CSV صارم — قياسات فحص/انحراف",m9Note:"الأعمدة المطلوبة بالضبط: load_kN,deflection_mm وعمود اختياري strain_micro. تحليل صارم: تُرفض الصفوف المشوهة بأرقام أسطرها، بلا تحويل صامت، حد ٢٠٠KB و٥٠٠٠ صف. انحدار خطي انحراف مقابل حمل مع R² وإحصاء بواقٍ. العيّنة اصطناعية موسومة.",
+inCsv:"نص CSV",csvAnalyze:"حلّل CSV",csvSample:"حمّل عيّنة اصطناعية موسومة",csvFile:"اختر ملفاً",csvReset:"مسح",
+howTitle:"طريقة الاستخدام",how1:"ابدأ بلوحة التحكم: ١٤ مؤشراً حياً من كل الأقسام.",how2:"عدّل البحر والمحاور في القسم ١ وشاهد خط التأثير والمغلف يتحدثان.",how3:"جرّب أنواع مقاطع العارضة في القسم ٢ وقارن الإجهاد والانحراف.",how4:"مرّ على البلاطة والخرسانة المسبقة والمساند وتقييم الحمولة والكلال والنحر — كل نموذج مبسّط موسوم بحدوده.",how5:"الصق قياساتك في القسم ٩ ثم اضغط «حلّل CSV»، أو حمّل العيّنة الاصطناعية الموسومة، ثم صدّر النتائج CSV/JSON من اللوحة.",how6:"اسأل صابونة AI (الكرة الحمراء) عن أي مؤشر أو قسم — أسئلة المختبر تجيب عنها محلياً من بياناتك الحية، والأسئلة العامة عبر خدمة صابونة.",
+contact:"التواصل:",labsPlatform:"المنصة الموحدة للمختبرات",mortadaPlatform:"منصة المطور مرتضى",footNote:"تعليمي فقط — ليس تصميم جسر ولا تقييم حمولة رسمياً ولا فحص سلامة.",sabName:"صابونة AI",sabSend:"إرسال",
+kpi1:"العزم الحي الأقصى (مغلف)",kpi2:"القص الأقصى عند المقطع",kpi3:"استغلال إجهاد العارضة",kpi4:"انحراف UDL (L/δ)",kpi5:"حديد بلاطة السطح As (مبسّط)",kpi6:"إجهاد أسفل الخرسانة المسبقة خدمة (مبسّط، شد +)",kpi7:"الحركة الحرارية ΔL",kpi8:"معامل التقييم RF (جرد مبسّط)",kpi9:"ضرر الكلال / سنة (مبسّط)",kpi10:"هامش نحر الفرز المبسّط",kpi11:"R² انحدار CSV (بانتظار CSV — قسم ٩)",kpi12:"قمة خط تأثير العزم",kpi13:"انفعال قص المسند (مبسّط)",kpi14:"التحدّب الصافي (مبسّط)",
+errNum:"قيمة غير صالحة أو خارج النطاق في هذا القسم — صحّح المدخلات.",errAxle:"قائمة المحاور/التباعد غير صالحة: أعداد موجبة مفصولة بفواصل، والتباعد أقل بواحد من المحاور.",errSection:"موضع المقطع يجب أن يكون داخل البحر (٠ < x < L).",errSpectrum:"طيف غير صالح: كل سطر «مدى إجهاد,عدد/سنة» بأعداد موجبة.",errCsvHead:"ترويسة CSV يجب أن تكون بالضبط load_kN,deflection_mm أو load_kN,deflection_mm,strain_micro.",errCsvRows:"صفوف مرفوضة (أرقام الأسطر): ",errCsvFew:"يلزم صفان صالحان على الأقل بقيم حمل مختلفة للانحدار.",errCsvBig:"الملف/النص أكبر من الحد (٢٠٠KB أو ٥٠٠٠ صف).",errSlabMu:"العزم أكبر من قدرة المقطع بكتلة ويتني — كبّر السمك أو قلّل الحمل.",errLoss:"الخسائر تتجاوز إجهاد الشد الابتدائي — راجع المدخلات.",
+logReady:"المختبر جاهز — المؤشرات محسوبة من المدخلات الافتراضية (R² بانتظار CSV).",logLang:"بُدّلت اللغة.",logCsvOk:"حُلّل CSV بنجاح: ",logCsvSample:"حُمّلت عيّنة CSV اصطناعية موسومة وحُلّلت.",logExport:"صُدّرت النتائج ",logCat:"بُدّلت فئة الكلال إلى ",logErr:"خطأ إدخال في قسم — المؤشرات المتأثرة تعرض —.",
+csvOkStatus:"صفوف صالحة: ",csvSlope:"الميل (mm/kN)",csvIntercept:"التقاطع (mm)",csvR2:"R²",csvRmse:"RMSE البواقي (mm)",csvMaxRes:"أكبر باقٍ (mm)",csvStrainSlope:"ميل الانفعال (ميكرو/kN)",csvNone:"لا توجد بيانات CSV محللة بعد.",
+sabHello:"أهلاً! أنا صابونة AI. اسألني عن خطوط التأثير، العارضة، البلاطة، الخرسانة المسبقة، المساند، تقييم الحمولة، الكلال، النحر، أو مؤشرات لوحتك الحية.",sabThink:"جاي تشتغل…",sabFail:"عذراً، تعذّر الوصول إلى خدمة الأسئلة العامة الآن. أسئلة هذا المختبر أجيب عنها محلياً فوراً — جرّب أحد الأسئلة المقترحة.",
+chip1:"ما أكبر عزم حي الآن؟",chip2:"اشرح تقييم الحمولة المبسّط",chip3:"ما هامش النحر؟",chip4:"كيف أستخدم المختبر؟",
+unitKnM:"kN·m",unitKn:"kN",unitPct:"%",unitMm2m:"mm²/m",unitMpa:"MPa",unitMm:"mm",unitM:"m",unitPerYear:"/سنة",unitDash:"—"},
+en:{skip:"Skip to dashboard",navDash:"Dashboard",nav1:"Moving loads",nav2:"Girder",nav3:"Deck slab",nav4:"Prestressed",nav5:"Bearings",nav6:"Load rating",nav7:"Fatigue",nav8:"Scour",nav9:"CSV",
+title:"LAB 64 — Bridge Engineering & Load Rating Lab",subtitle:"Interactive university lab: influence lines and moving loads, girder bending and shear, deck slab, prestressed concrete and losses, bearings and thermal movement, simplified educational load rating, fatigue, and scour screening — all computed live in your browser.",
+credit:"المطور مرتضى / Developer Mortada",badge1:"Real in-browser calculations",badge2:"Simplified models explicitly labelled",badge3:"Synthetic samples labelled",badge4:"Arabic RTL / English LTR",
+disclaimer:"Educational only: this lab is not bridge design, not an official load rating, not a structural inspection, and not a safety assessment. Every model is simplified and labelled in its section; do not use it for real structural or traffic decisions.",
+dashTitle:"Live dashboard — 14 KPIs",dashNote:"Every KPI is computed live from your current inputs across the nine sections (R² awaits CSV analysis in section 9). Change any value and the dashboard and charts update instantly.",
+chart1:"Moment influence line at section + max-moment envelope (kN·m)",chart2:"Bending stress distribution through girder depth (MPa)",chart3:"Simplified fatigue S–N curve (log–log)",lgInf:"Moment influence × heaviest axle",lgEnv:"Max-moment envelope",
+expCsv:"Export results CSV",expJson:"Export JSON",logTitle:"Event log",
+m1Title:"1 · Influence lines & moving loads",m1Note:"Simply supported span. Exact influence lines for reaction, moment and shear at your section; an editable axle train scanned in 0.05 m steps in both directions (moment envelope sampled every L/60) for exact scanned max moment/shear, plus an equivalent uniform-load comparison. Default is an educational 35/145/145 kN truck at 4.3 m spacing — not an official design vehicle.",
+inSpan:"Span length L (m)",inSection:"Section position x from left support (m)",inAxles:"Axle loads (kN, comma-separated)",inSpacing:"Axle spacings (m, comma-separated)",inUdl:"Equivalent uniform load w (kN/m)",
+m2Title:"2 · Girder bending & shear",m2Note:"Rectangular, T, or composite steel–concrete I section by transformed section (slab width ÷ n, n=Es/Ec). Bending stress σ=My/I, shear stress τ=VQ/(It) at the neutral axis, linear-elastic deflections over the section-1 span (point load at midspan) — educational, no buckling, stud, or construction-stage checks.",
+inSecType:"Section type",secComp:"Composite steel–concrete I (transformed)",secTee:"Concrete T",secRect:"Rectangular",inBfTop:"Top flange width (mm)",inTfTop:"Top flange thickness (mm)",inHw:"Clear web height (mm)",inTw:"Web thickness (mm)",inBfBot:"Bottom flange width (mm)",inTfBot:"Bottom flange thickness (mm)",inSlabW:"Effective deck slab width (mm)",inSlabT:"Slab thickness (mm)",inEs:"Steel modulus Es (GPa)",inEc:"Concrete modulus Ec (GPa)",inFy:"Steel yield fy (MPa)",inM:"Bending moment M (kN·m)",inV:"Shear force V (kN)",inWdef:"UDL for deflection w (kN/m)",inPdef:"Point load for deflection P (kN)",
+m3Title:"3 · Deck slab",m3Note:"One-way strip with editable labelled simplified moment coefficients (not the AASHTO empirical method or yield-line), simplified labelled punching shear, reinforcement from Mu by the Whitney block, and simplified labelled crack-control spacing.",
+inSlabSpan:"Slab span between girders s (m)",inSlabH:"Slab thickness h (mm)",inCover:"Concrete cover (mm)",inBarDia:"Bar diameter (mm)",inFc:"Concrete strength f′c (MPa)",inFySlab:"Reinforcement yield fy (MPa)",inWheel:"Wheel load P (kN)",inStrip:"Effective strip width E (m)",inCpos:"Simplified positive-moment coeff. c+",inCneg:"Simplified negative-moment coeff. c−",inPatchA:"Contact patch length (mm)",inPatchB:"Contact patch width (mm)",inPhi:"Resistance factor φ",inGammaSlab:"Wheel load factor γ",
+m4Title:"4 · Prestressed concrete (simplified, labelled)",m4Note:"Simplified rectangular section: top/bottom stresses at transfer and service (tension positive), itemised losses by labelled simplified formulas (elastic shortening, creep, shrinkage, relaxation — not the AASHTO detailed method), and a straight-tendon camber estimate over the section-1 span (ΔCR with a simplified 0.85 factor). No code stress-limit checks.",
+inPsB:"Section width b (m)",inPsH:"Section depth h (m)",inP0:"Initial prestress force P₀ (kN)",inEcc:"Eccentricity e below centroid (m)",inFpi:"Initial tendon stress f_pi (MPa)",inEps:"Tendon modulus E_s (GPa)",inEci:"Concrete modulus at transfer (GPa)",inFcgp:"Concrete stress at tendon level f_cgp (MPa)",inCreep:"Creep coefficient φ",inShrink:"Shrinkage strain ε_sh (microstrain)",inRelax:"Relaxation (% of f_pi)",inMdead:"Dead-load moment at transfer (kN·m)",inMlive:"Added live-load moment (kN·m)",inWdead:"Dead UDL for camber w (kN/m)",
+m5Title:"5 · Bearings & thermal expansion",m5Note:"Thermal movement ΔL=αLΔT, simplified labelled elastomeric bearing shear strain, rotation/translation demand, and expansion-joint gap sizing — educational, no stability, uplift, or seismic checks.",
+inLexp:"Expansion length L_exp (m)",inAlpha:"Thermal coefficient α (micro/°C)",inDt:"Temperature change ΔT (°C)",inDtRange:"Total temperature range (°C)",inRot:"Girder end rotation θ (mrad)",inBearA:"Bearing length in movement direction (mm)",inBearB:"Bearing width (mm)",inTe:"Total elastomer thickness t_e (mm)",inG:"Elastomer shear modulus G (MPa)",inHoriz:"Horizontal force H (kN)",inVert:"Vertical reaction (kN)",inTol:"Joint installation tolerance (mm)",
+m6Title:"6 · Simplified educational load rating",m6Note:"Labelled simplified LRFR-style rating factor — not an official rating and not for posting or traffic decisions. Capacity C, moments and load factors are all your inputs; inventory/operating-style comparison via a different live factor.",
+inCap:"Capacity C (kN·m)",inDc:"DC moment (kN·m)",inDw:"DW moment (kN·m)",inLl:"Live-load moment LL (kN·m)",inGdc:"γ_DC",inGdw:"γ_DW",inGlInv:"γ_L inventory-style (simplified)",inGlOp:"γ_L operating-style (simplified)",inIm:"Impact allowance IM (%)",
+m7Title:"7 · Fatigue & fracture (simplified, labelled)",m7Note:"Detail-category curve N=A/Sr^m with editable educational A values, Miner damage from your truck spectrum, and an estimated remaining life — no fatigue-threshold, fracture, or inspection assessment.",
+inCat:"Educational detail category",catCustom:"Custom (edit A and m)",inFatA:"Curve constant A (MPa^m)",inFatM:"Curve exponent m",inSpectrum:"Truck spectrum: each line “stress range MPa,count/year”",
+m8Title:"8 · Scour & hydraulics screening (simplified, labelled)",m8Note:"Educational screening only: HEC-18 CSU-style pier scour equation, simplified and labelled, plus simplified contraction scour — not scour design or foundation assessment. Margin is against your foundation depth.",
+inQ:"Discharge Q (m³/s)",inChanB:"Channel width B (m)",inY1:"Flow depth y₁ (m)",inPierA:"Pier width a (m)",inK1:"Pier shape factor K₁",inK2:"Angle-of-attack factor K₂",inContract:"Contraction width ratio B₂/B₁ (0–1)",inFound:"Foundation depth below bed (m)",
+m9Title:"9 · Strict CSV import — inspection/deflection readings",m9Note:"Exact required columns: load_kN,deflection_mm plus optional strain_micro. Strict parsing: malformed rows are rejected with line numbers, no silent coercion, 200 KB / 5000-row caps. Linear deflection-vs-load regression with R² and residual statistics. Sample is labelled synthetic.",
+inCsv:"CSV text",csvAnalyze:"Analyse CSV",csvSample:"Load labelled synthetic sample",csvFile:"Choose file",csvReset:"Clear",
+howTitle:"How to use",how1:"Start at the dashboard: 14 live KPIs from every section.",how2:"Change the span and axles in section 1 and watch the influence line and envelope update.",how3:"Try girder section types in section 2 and compare stress and deflection.",how4:"Work through slab, prestress, bearings, load rating, fatigue and scour — each simplified model is labelled with its limits.",how5:"Paste your readings in section 9 then press Analyse CSV, or load the labelled synthetic sample, then export results CSV/JSON from the dashboard.",how6:"Ask Sabouna AI (the red ball) about any KPI or section — lab questions are answered locally from your live data, general questions via the Sabouna service.",
+contact:"Contact:",labsPlatform:"Unified labs platform",mortadaPlatform:"Mortada Platform",footNote:"Educational only — not bridge design, not an official load rating, not a safety inspection.",sabName:"صابونة AI",sabSend:"Send",
+kpi1:"Max live moment (envelope)",kpi2:"Max shear at section",kpi3:"Girder stress utilisation",kpi4:"UDL deflection (L/δ)",kpi5:"Deck slab steel As (simplified)",kpi6:"Prestress bottom stress, service (simplified, tension +)",kpi7:"Thermal movement ΔL",kpi8:"Rating factor RF (simplified inventory-style)",kpi9:"Fatigue damage / year (simplified)",kpi10:"Scour screening margin (simplified)",kpi11:"CSV regression R² (awaiting CSV — §9)",kpi12:"Moment influence peak",kpi13:"Bearing shear strain (simplified)",kpi14:"Net camber (simplified)",
+errNum:"Invalid or out-of-range value in this section — correct the inputs.",errAxle:"Invalid axle/spacing list: positive numbers, comma-separated; spacings must be one fewer than axles.",errSection:"Section position must lie inside the span (0 < x < L).",errSpectrum:"Invalid spectrum: each line “stress range,count/year” with positive numbers.",errCsvHead:"CSV header must be exactly load_kN,deflection_mm or load_kN,deflection_mm,strain_micro.",errCsvRows:"Rejected rows (line numbers): ",errCsvFew:"At least two valid rows with distinct loads are needed for regression.",errCsvBig:"Text/file exceeds the cap (200 KB or 5000 rows).",errSlabMu:"Moment exceeds Whitney-block section capacity — increase thickness or reduce load.",errLoss:"Losses exceed initial tendon stress — review inputs.",
+logReady:"Lab ready — KPIs computed from default inputs (R² awaiting CSV).",logLang:"Language switched.",logCsvOk:"CSV analysed successfully: ",logCsvSample:"Labelled synthetic CSV sample loaded and analysed.",logExport:"Results exported ",logCat:"Fatigue category switched to ",logErr:"Input error in a section — affected KPIs show —.",
+csvOkStatus:"Valid rows: ",csvSlope:"Slope (mm/kN)",csvIntercept:"Intercept (mm)",csvR2:"R²",csvRmse:"Residual RMSE (mm)",csvMaxRes:"Max residual (mm)",csvStrainSlope:"Strain slope (micro/kN)",csvNone:"No CSV data analysed yet.",
+sabHello:"Hello! I am Sabouna AI. Ask me about influence lines, the girder, slab, prestress, bearings, load rating, fatigue, scour, or your live dashboard KPIs.",sabThink:"Working…",sabFail:"Sorry, the general-question service is unreachable right now. Questions about this lab I answer locally at once — try a suggested question.",
+chip1:"What is the max live moment now?",chip2:"Explain the simplified load rating",chip3:"What is the scour margin?",chip4:"How do I use this lab?",
+unitKnM:"kN·m",unitKn:"kN",unitPct:"%",unitMm2m:"mm²/m",unitMpa:"MPa",unitMm:"mm",unitM:"m",unitPerYear:"/year",unitDash:"—"}};
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.ar[k]||k;
+
+const L=(ar,en)=>lang==="ar"?ar:en;
+const fmt=(v,d=2)=>{if(v===null||v===undefined||!isFinite(v))return"—";const a=Math.abs(v);if(a!==0&&(a>=1e7||a<1e-4))return v.toExponential(3);return v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});};
+function num(id,min,max,excl){const v=parseFloat($(id).value);if(!isFinite(v)||v<min||v>max||(excl&&v<=min))throw new Error("errNum");return v;}
+function parseList(id,maxV){const s=$(id).value.trim();if(!s)return[];if(s.length>200)throw new Error("errAxle");const parts=s.split(",").map(x=>x.trim());if(parts.length>12)throw new Error("errAxle");const out=[];for(const p of parts){if(p.length>32)throw new Error("errAxle");if(!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(p))throw new Error("errAxle");const v=Number(p);if(!isFinite(v)||v<=0||v>maxV)throw new Error("errAxle");out.push(v);}return out;}
+let state={};
+function calc1(){
+ const Lspan=num("spanL",1,500,true),x=num("sectionX",0,500),w=num("udlW",0,1000);
+ if(!(x>0&&x<Lspan))throw new Error("errSection");
+ const axles=parseList("axleLoads",2000),sp=parseList("axleSpacing",50);
+ if(axles.length<1||axles.length>12||sp.length!==axles.length-1)throw new Error("errAxle");
+ const offs=[0];for(const s of sp)offs.push(offs[offs.length-1]+s);
+ const trainLen=offs[offs.length-1];if(trainLen>200)throw new Error("errAxle");
+ const etaM=(xx,a)=>(a<0||a>Lspan)?0:(a<=xx?a*(Lspan-xx)/Lspan:xx*(Lspan-a)/Lspan);
+ const etaV=(xx,a)=>(a<0||a>Lspan)?0:(a<xx?-a/Lspan:(Lspan-a)/Lspan);
+ let maxMsec=0,maxVsec=0,maxVabs=0,envMax=0,envX=0,maxReact=0;const etaR=a=>(a<0||a>Lspan)?0:(Lspan-a)/Lspan;
+ const env=[];for(let xx=0;xx<=Lspan+1e-9;xx+=Lspan/60)env.push({x:xx,m:0});
+ for(const dir of[1,-1]){
+  for(let s=-trainLen;s<=Lspan+1e-9;s+=0.05){
+   const pos=offs.map(o=>dir===1?s+o:s+(trainLen-o));
+   let m=0,v=0,r=0;for(let i=0;i<axles.length;i++){m+=axles[i]*etaM(x,pos[i]);v+=axles[i]*etaV(x,pos[i]);r+=axles[i]*etaR(pos[i]);}if(r>maxReact)maxReact=r;
+   if(m>maxMsec)maxMsec=m;if(v>maxVsec)maxVsec=v;if(Math.abs(v)>maxVabs)maxVabs=Math.abs(v);
+   for(const e of env){let mm=0;for(let i=0;i<axles.length;i++)mm+=axles[i]*etaM(e.x,pos[i]);if(mm>e.m)e.m=mm;if(mm>envMax){envMax=mm;envX=e.x;}}
+  }
+ }
+ const peakEta=x*(Lspan-x)/Lspan,udlM=w*x*(Lspan-x)/2;
+ const totalAxle=axles.reduce((a,b)=>a+b,0);
+ return{Lspan,x,w,axles,sp,peakEta,maxMsec,maxVsec,maxVabs,envMax,envX,env,udlM,maxReact,totalAxle,ratio:udlM>0?maxMsec/udlM:null,etaM};
+}
+function calc2(Lspan){
+ const type=$("secType").value;
+ const need={composite:["bfTop","tfTop","hw","tw","bfBot","tfBot","slabW","slabT","esGpa"],tee:["bfTop","tfTop","hw","tw"],rect:["bfBot","tfTop","hw","tfBot"]}[type];
+ const val=(id,mn,mx)=>need.includes(id)?num(id,mn,mx,true):0;
+ const bfT=val("bfTop",10,5000),tfT=val("tfTop",1,1000),hw=val("hw",10,5000),tw=val("tw",1,1000);
+ const bfB=val("bfBot",10,5000),tfB=val("tfBot",1,1000),slabW=val("slabW",100,20000),slabT=val("slabT",10,2000);
+ const Es=type==="composite"?num("esGpa",1,1000,true):200,Ec=num("ecGpa",1,500,true),fy=type==="composite"?num("fyMpa",1,3000,true):355;
+ const M=num("girderM",-1e7,1e7),V=num("girderV",-1e6,1e6),w=num("deflW",0,1e5),P=num("deflP",0,1e6);
+ const n=Es/Ec;let rects=[]; /* {b,h,yBot} mm, y from bottom */
+ if(type==="rect"){rects=[{b:bfB,h:hw+tfT+tfB,yBot:0}];}
+ else if(type==="tee"){rects=[{b:tw,h:hw,yBot:0},{b:bfT,h:tfT,yBot:hw}];}
+ else{rects=[{b:bfB,h:tfB,yBot:0},{b:tw,h:hw,yBot:tfB},{b:bfT,h:tfT,yBot:tfB+hw},{b:slabW/n,h:slabT,yBot:tfB+hw+tfT}];}
+ let A=0,Ay=0;for(const r of rects){r.a=r.b*r.h;r.yc=r.yBot+r.h/2;A+=r.a;Ay+=r.a*r.yc;}
+ const yBar=Ay/A;let I=0;for(const r of rects)I+=r.b*Math.pow(r.h,3)/12+r.a*Math.pow(r.yc-yBar,2);
+ const depth=Math.max(...rects.map(r=>r.yBot+r.h));
+ const yTop=depth-yBar,yBot=yBar;
+ const sTop=I/yTop,sBot=I/yBot;
+ const sigBot=M*1e6*yBot/I; /* tension + */
+ const sigTopTrans=-M*1e6*yTop/I;
+ const sigTop=type==="composite"?sigTopTrans/n:sigTopTrans; /* concrete fibre for composite */
+ const steelTopY=type==="composite"?(tfB+hw+tfT-yBar):null;
+ const sigSteelTop=type==="composite"?-M*1e6*steelTopY/I:null;
+ /* Q at neutral axis: first moment of area below NA */
+ let Qna=0;for(const r of rects){const top=Math.min(r.yBot+r.h,yBar);if(top>r.yBot){const h=top-r.yBot;Qna+=r.b*h*(yBar-(r.yBot+h/2));}}
+ let widthNA=0;for(const r of rects){if(yBar>r.yBot&&yBar<r.yBot+r.h)widthNA+=r.b;}
+ if(widthNA<=0)widthNA=tw||bfB;
+ const tau=V*1000*Qna/(I*widthNA);
+ const Eeff=(type==="rect"||type==="tee")?Ec:Es; /* GPa */
+ const Lmm=Lspan*1000;
+ const dUdl=5*(w*1000)*Math.pow(Lspan,4)/(384*Eeff*1e9*I*1e-12)*1000; /* mm: w kN/m, I mm4->m4 */
+ const dPoint=P*1000*Math.pow(Lspan,3)/(48*Eeff*1e9*I*1e-12)*1000;
+ const util=type==="composite"?Math.max(Math.abs(sigSteelTop),Math.abs(sigBot))/fy*100:null;
+ return{type,n,A,yBar,depth,I,sTop,sBot,sigTop,sigBot,sigSteelTop,widthNA,Qna,tau,dUdl,dPoint,util,spanDepth:Lmm/depth,ldRatio:dUdl>0?Lmm/dUdl:null,Eeff};
+}
+function calc3(){
+ const s=num("slabSpan",0.2,30,true),h=num("slabH",50,2000,true),cover=num("cover",0,500),bar=num("barDia",4,60,true);
+ const fc=num("fcMpa",1,200,true),fy=num("fySlab",1,1000,true),P=num("wheelP",0,2000),E=num("stripW",0.1,30,true);
+ const cP=num("cPos",0,2),cN=num("cNeg",0,2),pa=num("patchA",10,5000,true),pb=num("patchB",10,5000,true);
+ const phi=num("phiSlab",0.1,1,true),gam=num("gammaSlab",0,5);
+ const d=h-cover-bar/2;if(d<=10)throw new Error("errNum");
+ const mPos=cP*P*s/E,mNeg=cN*P*s/E; /* kN·m per m */
+ const Mu=gam*mPos; /* kN·m/m factored, simplified */
+ /* Whitney: Mu(N·mm per m)=phi*As*fy*(d-a/2), a=As*fy/(0.85 fc*1000) */
+ const b=1000,k=fy/(0.85*fc*b);
+ const Aq=phi*fy*k/2,Bq=-phi*fy*d,Cq=Mu*1e6;
+ const disc=Bq*Bq-4*Aq*Cq;if(disc<0)throw new Error("errSlabMu");
+ const As=(-Bq-Math.sqrt(disc))/(2*Aq);
+ const a=As*k,rho=As/(b*d);
+ const bo=2*((pa+d)+(pb+d));const vc=0.33*Math.sqrt(fc);const vCap=0.75*vc*bo*d/1000; /* kN simplified, shear phi 0.75 labelled */
+ const vDem=gam*P;
+ const fs=0.6*fy;const sMaxRaw=Math.min(380*(280/fs)-2.5*cover,300*(280/fs)); /* simplified labelled */
+ const sMax=Math.max(0,sMaxRaw);
+ const barArea=Math.PI*bar*bar/4;const spacing=As>0?barArea*1000/As:null;
+ const asCrack=sMax>0?barArea*1000/sMax:null;
+ const asMin=0.0018*b*h;
+ const solveAs=mu=>{const cc=mu*1e6,dd=Bq*Bq-4*Aq*cc;return dd<0?null:(-Bq-Math.sqrt(dd))/(2*Aq);};
+ const asNeg=solveAs(gam*mNeg);if(asNeg===null)throw new Error("errSlabMu");
+ const asGov=Math.max(As,asCrack||0,asMin);
+ return{s,h,d,mPos,mNeg,Mu,As,a,rho,bo,vc,vCap,vDem,punchUtil:vCap>0?vDem/vCap*100:null,sMax,spacing,asCrack,asMin,asNeg,asGov,crackGoverns:spacing!==null&&sMax>0&&spacing>sMax};
+}
+function calc4(Lspan){
+ const b=num("psB",0.05,10,true),h=num("psH",0.1,10,true),P0=num("p0",0,1e6),e=num("ecc",0,5);
+ const fpi=num("fpi",1,3000,true),Es=num("epsGpa",1,500,true),Eci=num("eciGpa",1,500,true),fcgp=num("fcgp",0,100);
+ const phi=num("creepPhi",0,10),epsSh=num("shrinkMicro",0,5000),relax=num("relaxPct",0,50);
+ const Md=num("mDead",-1e6,1e6),Ml=num("mLivePs",-1e6,1e6),w=num("wDead",0,1e4);
+ if(e>=h/2)throw new Error("errNum");const A=b*h,I=b*Math.pow(h,3)/12,c=h/2;
+ const dES=(Es/Eci)*fcgp,dCR=phi*(Es/Eci)*fcgp*0.85,dSH=epsSh*1e-6*Es*1000,dRE=relax/100*fpi;
+ const loss=dES+dCR+dSH+dRE;if(loss>=fpi)throw new Error("errLoss");
+ const Pe=P0*(1-loss/fpi);
+ const stress=(P,M)=>({top:(-P/A+P*e*c/I-M*c/I)/1000,bot:(-P/A-P*e*c/I+M*c/I)/1000}); /* kN/m2 -> MPa, tension + */
+ const Pi=P0*(1-dES/fpi);const tr=stress(Pi,Md),sv=stress(Pe,Md+Ml);
+ const camberUp=Pe*1000*e*Math.pow(Lspan,2)/(8*Eci*1e9*I)*1000;
+ const deflDown=5*w*1000*Math.pow(Lspan,4)/(384*Eci*1e9*I)*1000;
+ return{A,I,c,dES,dCR,dSH,dRE,loss,lossPct:loss/fpi*100,Pe,Pi,tr,sv,camberUp,deflDown,camber:camberUp-deflDown};
+}
+function calc5(){
+ const Lexp=num("lExp",0.1,5000,true),alpha=num("alphaMicro",0,100),dT=num("dTemp",-200,200),dTr=num("dTempRange",0,400);
+ const rot=num("rotMrad",0,200),a=num("bearA",10,10000,true),b=num("bearB",10,10000,true),te=num("tElast",1,2000,true);
+ const G=num("gMpa",0.01,100,true),H=num("horizKn",-1e6,1e6),Rv=num("vertKn",0,1e7),tol=num("jointTol",0,500);
+ const dL=alpha*1e-6*Lexp*1000*dT; /* mm */
+ const gamma=Math.abs(dL)/te,tau=G*gamma;
+ const rotStrain=(rot/1000)*(a/2)/te;
+ const gapReq=alpha*1e-6*Lexp*1000*dTr+tol;
+ const bearStress=Rv*1000/(a*b),hShear=H*1000/(a*b);
+ return{dL,gamma,tau,rotStrain,gapReq,bearStress,hShear,transDemand:Math.abs(dL)};
+}
+function calc6(){
+ const C=num("capC",-1e7,1e7),DC=num("dcM",-1e7,1e7),DW=num("dwM",-1e7,1e7),LL=num("llM",0.001,1e7,true);
+ const gDC=num("gDc",0,5),gDW=num("gDw",0,5),gInv=num("gLInv",0.01,5,true),gOp=num("gLOp",0.01,5,true),im=num("imPct",0,200);
+ const numr=C-gDC*DC-gDW*DW;
+ const rfInv=numr/(gInv*LL*(1+im/100)),rfOp=numr/(gOp*LL*(1+im/100));
+ return{numr,rfInv,rfOp,allowInv:rfInv*LL,posting:rfOp<1};
+}
+const FAT_A={B:3.93e12,C:1.442e12,D:7.21e11,E:3.61e11};
+function calc7(){
+ const A=num("fatA",1,1e20,true),m=num("fatM",0.5,10,true);
+ const lines=$("spectrum").value.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length>0);
+ if(lines.length<1||lines.length>50)throw new Error("errSpectrum");
+ let D=0;const rows=[];
+ for(const ln of lines){const p=ln.split(",").map(x=>x.trim());
+  if(p.length!==2||!/^(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(p[0])||!/^(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(p[1]))throw new Error("errSpectrum");
+  const Sr=Number(p[0]),n=Number(p[1]);if(!isFinite(Sr)||!isFinite(n)||!(Sr>0)||!(n>0)||Sr>1000||n>1e9)throw new Error("errSpectrum");
+  const N=A/Math.pow(Sr,m);const d=n/N;D+=d;rows.push({Sr,n,N,d});}
+ return{A,m,rows,D,life:D>0?1/D:null};
+}
+function calc8(){
+ const Q=num("flowQ",0.001,1e6,true),B=num("chanB",0.1,1e5,true),y1=num("depthY1",0.01,500,true),a=num("pierA",0.01,100,true);
+ const K1=num("k1",0.1,5,true),K2=num("k2",0.1,10,true),ratio=num("contractRatio",0.01,1,true),found=num("foundDepth",0,500);
+ const V=Q/(B*y1),Fr=V/Math.sqrt(9.81*y1);
+ const ys=Math.min(2*K1*K2*Math.pow(a,0.65)*Math.pow(y1,0.35)*Math.pow(Fr,0.43),2.4*a); /* simplified screening, HEC-18-style cap */
+ const yContr=y1*(Math.pow(1/ratio,0.64)-1); /* simplified labelled */
+ const total=ys+Math.max(0,yContr);
+ return{V,Fr,ys,yContr:Math.max(0,yContr),total,margin:found-total};
+}
+let csvResult=null;
+function parseCsv(text){
+ if(new Blob([text]).size>200*1024)throw new Error("errCsvBig");
+ const lines=text.split(/\r?\n/);
+ while(lines.length&&lines[lines.length-1].trim()==="")lines.pop();
+ if(lines.length<2)throw new Error("errCsvFew");
+ if(lines.length-1>5000)throw new Error("errCsvBig");
+ const head=lines[0].trim();
+ const hasStrain=head==="load_kN,deflection_mm,strain_micro";
+ if(head!=="load_kN,deflection_mm"&&!hasStrain)throw new Error("errCsvHead");
+ const numRe=/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
+ const rows=[],bad=[];
+ for(let i=1;i<lines.length;i++){
+  const p=lines[i].split(",").map(x=>x.trim());
+  const need=hasStrain?3:2;
+  if(p.length!==need||p.some(x=>!numRe.test(x))){bad.push(i+1);continue;}
+  const vals=p.map(Number);
+  if(vals.some(v=>!isFinite(v)||Math.abs(v)>1e9)){bad.push(i+1);continue;}
+  rows.push({load:vals[0],defl:vals[1],strain:hasStrain?vals[2]:null});
+ }
+ if(bad.length){const e=new Error("errCsvRows");e.lines=bad;throw e;}
+ if(rows.length<2)throw new Error("errCsvFew");
+ const reg=(xs,ys)=>{const n=xs.length,mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;
+  let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)*(xs[i]-mx);}
+  if(sxx<=0)throw new Error("errCsvFew");
+  const slope=sxy/sxx,intercept=my-slope*mx;
+  let ssRes=0,ssTot=0,maxRes=0;for(let i=0;i<n;i++){const r=ys[i]-(intercept+slope*xs[i]);ssRes+=r*r;ssTot+=(ys[i]-my)*(ys[i]-my);maxRes=Math.max(maxRes,Math.abs(r));}
+  const outR={slope,intercept,r2:ssTot>0?1-ssRes/ssTot:null,rmse:Math.sqrt(ssRes/n),maxRes};if(!isFinite(outR.slope)||!isFinite(outR.intercept)||!isFinite(outR.rmse))throw new Error("errCsvFew");return outR;};
+ const r=reg(rows.map(x=>x.load),rows.map(x=>x.defl));
+ const rs=hasStrain?reg(rows.map(x=>x.load),rows.map(x=>x.strain)):null;
+ return{rows:rows.length,hasStrain,...r,strainSlope:rs?rs.slope:null,strainR2:rs?rs.r2:null};
+}
+
+const out=(k,v,u)=>`<div class="out"><div class="k">${k}</div><div class="v">${v} <span class="u">${u||""}</span></div></div>`;
+function log(msg){const el=$("eventLog");const d=document.createElement("div");const time=new Date().toLocaleTimeString("en-GB");d.innerHTML=`<time>${time}</time> `;d.appendChild(document.createTextNode(msg));el.prepend(d);while(el.children.length>30)el.lastChild.remove();}
+function render(){
+ const errs={};
+ const run=(key,fn)=>{try{return fn();}catch(e){errs[key]=e;return null;}};
+ const c1=run(1,calc1);
+ const spanOnly=()=>num("spanL",1,500,true);
+ const c2=run(2,()=>calc2(spanOnly()));
+ const c3=run(3,calc3);
+ const c4=run(4,()=>calc4(spanOnly()));
+ const c5=run(5,calc5),c6=run(6,calc6),c7=run(7,calc7),c8=run(8,calc8);
+ state={c1,c2,c3,c4,c5,c6,c7,c8,csv:csvResult};
+ for(let i=1;i<=8;i++){const el=$("err"+i);el.textContent=errs[i]?t(errs[i].message in I18N.ar?errs[i].message:"errNum"):"";el.className=errs[i]?"err show":"err";}
+ if(c1)$("res1").innerHTML=
+  out(L("قمة خط تأثير العزم عند المقطع","Moment influence peak at section"),fmt(c1.peakEta,3),"m")+
+  out(L("أكبر عزم حي عند المقطع (مسح دقيق)","Max live moment at section (exact scan)"),fmt(c1.maxMsec,1),"kN·m")+
+  out(L("أكبر قص موجب عند المقطع","Max positive shear at section"),fmt(c1.maxVsec,1),"kN")+
+  out(L("أكبر قص مطلق عند المقطع","Max absolute shear at section"),fmt(c1.maxVabs,1),"kN")+
+  out(L("مغلف العزم الأقصى على البحر","Max-moment envelope over span"),fmt(c1.envMax,1),"kN·m @ x="+fmt(c1.envX,2)+" m")+
+  out(L("عزم الحمل الموزع المكافئ عند المقطع","Equivalent UDL moment at section"),fmt(c1.udlM,1),"kN·m")+
+  out(L("نسبة عزم الشاحنة إلى UDL","Truck / UDL moment ratio"),fmt(c1.ratio,3),"")+
+  out(L("مجموع أحمال المحاور","Total axle load"),fmt(c1.totalAxle,1),"kN")+
+  out(L("أكبر رد فعل مسند أيسر (خط تأثير رد الفعل)","Max left-support reaction (reaction influence line)"),fmt(c1.maxReact,1),"kN");
+ else $("res1").innerHTML="";
+ if(c2)$("res2").innerHTML=
+  out(L("مساحة المقطع A","Section area A"),fmt(c2.A,0),"mm²")+
+  out(L("المحور المحايد من الأسفل ȳ","Neutral axis from bottom ȳ"),fmt(c2.yBar,1),"mm")+
+  out(L("عزم القصور I","Moment of inertia I"),fmt(c2.I/1e6,1),"×10⁶ mm⁴")+
+  out(L("معامل المقطع العلوي S_top","Top section modulus S_top"),fmt(c2.sTop/1e6,3),"×10⁶ mm³")+
+  out(L("معامل المقطع السفلي S_bot","Bottom section modulus S_bot"),fmt(c2.sBot/1e6,3),"×10⁶ mm³")+
+  out(c2.type==="composite"?L("إجهاد أعلى الخرسانة σ_top (شد +)","Concrete top stress σ_top (tension +)"):L("إجهاد الأعلى σ_top (شد +)","Top stress σ_top (tension +)"),fmt(c2.sigTop,1),"MPa")+
+  (c2.type==="composite"?out(L("إجهاد شفة الفولاذ العلوية (شد +)","Steel top-flange stress (tension +)"),fmt(c2.sigSteelTop,1),"MPa"):"")+
+  out(L("إجهاد الأسفل σ_bot (شد +)","Bottom stress σ_bot (tension +)"),fmt(c2.sigBot,1),"MPa")+
+  out(L("إجهاد قص المحور المحايد τ","Neutral-axis shear stress τ"),fmt(c2.tau,2),"MPa")+
+  out(L("انحراف UDL عند المنتصف","UDL midspan deflection"),fmt(c2.dUdl,2),"mm")+
+  out(L("انحراف حمل مركز عند المنتصف","Point-load midspan deflection"),fmt(c2.dPoint,2),"mm")+
+  out(L("نسبة البحر/العمق L/d (تعليمية)","Span/depth L/d (educational)"),fmt(c2.spanDepth,1),"")+
+  out(c2.type==="composite"?L("استغلال خضوع الفولاذ","Steel yield utilisation"):L("استغلال الخضوع (فولاذ مركّب فقط)","Yield utilisation (composite steel only)"),c2.util===null?"—":fmt(c2.util,1),c2.util===null?"":"%");
+ else $("res2").innerHTML="";
+ if(c3)$("res3").innerHTML=
+  out(L("العمق الفعّال d","Effective depth d"),fmt(c3.d,1),"mm")+
+  out(L("عزم موجب مبسّط","Simplified positive moment"),fmt(c3.mPos,2),"kN·m/m")+
+  out(L("عزم سالب مبسّط","Simplified negative moment"),fmt(c3.mNeg,2),"kN·m/m")+
+  out(L("Mu الموجب المُعامَل","Factored positive Mu"),fmt(c3.Mu,2),"kN·m/m")+
+  out(L("حديد التسليح As (ويتني)","Reinforcement As (Whitney)"),fmt(c3.As,0),"mm²/m")+
+  out(L("عمق كتلة الضغط a","Compression block depth a"),fmt(c3.a,1),"mm")+
+  out(L("نسبة التسليح ρ","Reinforcement ratio ρ"),fmt(c3.rho*100,3),"%")+
+  out(L("تباعد القضبان المطلوب","Required bar spacing"),fmt(c3.spacing,0),"mm")+
+  out(L("سعة قص الثقب المبسّطة","Simplified punching capacity"),fmt(c3.vCap,1),"kN")+
+  out(L("طلب قص الثقب","Punching demand"),fmt(c3.vDem,1),"kN")+
+  out(L("استغلال الثقب","Punching utilisation"),fmt(c3.punchUtil,1),"%")+
+  out(L("تباعد ضبط الشقوق المبسّط الأقصى","Simplified max crack-control spacing"),fmt(c3.sMax,0),"mm")+
+  out(L("حديد يحكمه ضبط الشقوق","Crack-control-governed steel"),fmt(c3.asCrack,0),"mm²/m")+
+  out(L("حديد العزم السالب (علوي)","Negative-moment (top) steel"),fmt(c3.asNeg,0),"mm²/m")+
+  out(L("الحد الأدنى للحديد 0.0018bh","Minimum steel 0.0018bh"),fmt(c3.asMin,0),"mm²/m")+
+  out(L("الحاكم","Governing"),c3.crackGoverns?L("ضبط الشقوق يحكم — التباعد المطلوب يتجاوز الحد","Crack control governs — required spacing exceeds limit"):L("العزم يحكم","Flexure governs"),"")+
+  out(L("حديد حاكم As,gov","Governing steel As,gov"),fmt(c3.asGov,0),"mm²/m");
+ else $("res3").innerHTML="";
+ if(c4)$("res4").innerHTML=
+  out(L("خسارة القصر المرن ΔES (مبسّطة)","Elastic shortening ΔES (simplified)"),fmt(c4.dES,1),"MPa")+
+  out(L("خسارة الزحف ΔCR (مبسّطة)","Creep loss ΔCR (simplified)"),fmt(c4.dCR,1),"MPa")+
+  out(L("خسارة الانكماش ΔSH (مبسّطة)","Shrinkage loss ΔSH (simplified)"),fmt(c4.dSH,1),"MPa")+
+  out(L("خسارة الاسترخاء ΔRE (مبسّطة)","Relaxation loss ΔRE (simplified)"),fmt(c4.dRE,1),"MPa")+
+  out(L("الخسارة الكلية","Total loss"),fmt(c4.loss,1),"MPa ("+fmt(c4.lossPct,1)+"%)")+
+  out(L("القوة الفعّالة Pe","Effective force Pe"),fmt(c4.Pe,0),"kN")+
+  out(L("إجهاد أعلى عند النقل (شد +)","Top stress at transfer (tension +)"),fmt(c4.tr.top,2),"MPa")+
+  out(L("إجهاد أسفل عند النقل","Bottom stress at transfer"),fmt(c4.tr.bot,2),"MPa")+
+  out(L("إجهاد أعلى عند الخدمة","Top stress at service"),fmt(c4.sv.top,2),"MPa")+
+  out(L("إجهاد أسفل عند الخدمة","Bottom stress at service"),fmt(c4.sv.bot,2),"MPa")+
+  out(L("تحدّب الشد المسبق للأعلى","Prestress camber up"),fmt(c4.camberUp,1),"mm")+
+  out(L("التحدّب الصافي","Net camber"),fmt(c4.camber,1),"mm");
+ else $("res4").innerHTML="";
+ if(c5)$("res5").innerHTML=
+  out(L("الحركة الحرارية ΔL","Thermal movement ΔL"),fmt(c5.dL,2),"mm")+
+  out(L("انفعال قص المسند γ (مبسّط)","Bearing shear strain γ (simplified)"),fmt(c5.gamma,3),"")+
+  out(L("إجهاد قص المطاط τ","Elastomer shear stress τ"),fmt(c5.tau,3),"MPa")+
+  out(L("انفعال ضغط الدوران (مبسّط)","Rotation compression strain (simplified)"),fmt(c5.rotStrain,4),"")+
+  out(L("إجهاد ضغط المسند","Bearing compressive stress"),fmt(c5.bearStress,2),"MPa")+
+  out(L("إجهاد القص الأفقي","Horizontal shear stress"),fmt(c5.hShear,3),"MPa")+
+  out(L("فجوة المفصل المطلوبة","Required joint gap"),fmt(c5.gapReq,1),"mm");
+ else $("res5").innerHTML="";
+ if(c6)$("res6").innerHTML=
+  out(L("البسط C−γDC·DC−γDW·DW","Numerator C−γDC·DC−γDW·DW"),fmt(c6.numr,1),"kN·m")+
+  out(L("RF بأسلوب الجرد (مبسّط موسوم)","RF inventory-style (simplified, labelled)"),fmt(c6.rfInv,3),"")+
+  out(L("RF بأسلوب التشغيل (مبسّط موسوم)","RF operating-style (simplified, labelled)"),fmt(c6.rfOp,3),"")+
+  out(L("عزم حي مسموح تعليمي RF×LL","Educational allowable live moment RF×LL"),fmt(c6.allowInv,1),"kN·m")+
+  out(L("حالة التحديد التعليمية","Educational posting state"),c6.posting?L("RF تشغيل<1: تحديد تعليمي","Operating RF<1: educational posting"):L("RF تشغيل≥1: بلا تحديد تعليمي","Operating RF≥1: no educational posting"),"");
+ else $("res6").innerHTML="";
+ if(c7)$("res7").innerHTML=
+  out(L("ضرر ماينر / سنة","Miner damage / year"),fmt(c7.D,6),"")+
+  out(L("العمر التقديري المتبقي","Estimated remaining life"),fmt(c7.life,1),L("سنة","years"))+
+  c7.rows.map((r,i)=>out(L("سطر طيف ","Spectrum row ")+(i+1)+": Sr="+fmt(r.Sr,0)+" MPa, n="+fmt(r.n,0),"N="+fmt(r.N,0),L("ضرر ","damage ")+fmt(r.d,6))).join("");
+ else $("res7").innerHTML="";
+ if(c8)$("res8").innerHTML=
+  out(L("سرعة الاقتراب V","Approach velocity V"),fmt(c8.V,3),"m/s")+
+  out(L("عدد فرود Fr","Froude number Fr"),fmt(c8.Fr,3),"")+
+  out(L("نحر الركيزة (فرز مبسّط)","Pier scour (simplified screening)"),fmt(c8.ys,2),"m")+
+  out(L("نحر الانقباض (مبسّط)","Contraction scour (simplified)"),fmt(c8.yContr,2),"m")+
+  out(L("النحر الكلي الفرزي","Total screening scour"),fmt(c8.total,2),"m")+
+  out(L("هامش الأساس","Foundation margin"),fmt(c8.margin,2),"m");
+ else $("res8").innerHTML="";
+ renderCsv();renderKpis();drawCharts();
+ if(Object.keys(errs).length&&!render._errLogged){log(t("logErr"));render._errLogged=true;}
+ if(!Object.keys(errs).length)render._errLogged=false;
+}
+function renderCsv(){
+ const r=csvResult;
+ if(!r){$("res9").innerHTML=out(t("csvNone"),"—","");return;}
+ $("res9").innerHTML=
+  out(t("csvSlope"),fmt(r.slope,5),"")+
+  out(t("csvIntercept"),fmt(r.intercept,4),"")+
+  out(t("csvR2"),fmt(r.r2,5),"")+
+  out(t("csvRmse"),fmt(r.rmse,4),"")+
+  out(t("csvMaxRes"),fmt(r.maxRes,4),"")+
+  (r.hasStrain?out(t("csvStrainSlope"),fmt(r.strainSlope,4),""):"");
+}
+function kpiData(){
+ const{c1,c2,c3,c4,c5,c6,c7,c8,csv}=state;
+ return[
+  ["kpi1",c1?fmt(c1.envMax,1):"—","kN·m"],["kpi2",c1?fmt(c1.maxVabs,1):"—","kN"],
+  ["kpi3",c2?fmt(c2.util,1):"—","%"],["kpi4",c2&&c2.ldRatio?"L/"+fmt(c2.ldRatio,0):"—",""],
+  ["kpi5",c3?fmt(c3.asGov,0):"—","mm²/m"],["kpi6",c4?fmt(c4.sv.bot,2):"—","MPa"],
+  ["kpi7",c5?fmt(c5.dL,2):"—","mm"],["kpi8",c6?fmt(c6.rfInv,3):"—",""],
+  ["kpi9",c7?fmt(c7.D,6):"—",t("unitPerYear")],["kpi10",c8?fmt(c8.margin,2):"—","m"],
+  ["kpi11",csv?fmt(csv.r2,4):"—",""],["kpi12",c1?fmt(c1.peakEta,3):"—","m"],
+  ["kpi13",c5?fmt(c5.gamma,3):"—",""],["kpi14",c4?fmt(c4.camber,1):"—","mm"]];
+}
+function renderKpis(){
+ $("kpiGrid").innerHTML=kpiData().map(([k,v,u])=>`<div class="kpi"><div class="k">${k==="kpi11"&&state.csv?L("R² انحدار CSV","CSV regression R²"):t(k)}</div><div class="v">${v}</div><div class="u">${u}</div></div>`).join("");
+}
+function setupCanvas(cv){if(!cv)return{ctx:null,w:0,h:0};const dpr=Math.min(window.devicePixelRatio||1,1.5);const r=cv.getBoundingClientRect();const w=Math.max(280,r.width),h=220;const bw=Math.round(w*dpr),bh=Math.round(h*dpr);if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh;}const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
+function axes(ctx,w,h){ctx.strokeStyle="rgba(125,211,252,.35)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(38,10);ctx.lineTo(38,h-28);ctx.lineTo(w-10,h-28);ctx.stroke();}
+function drawCharts(){
+ /* influence + envelope */
+ {const cv=$("chartInfluence");const{ctx,w,h}=setupCanvas(cv);if(!ctx)return;ctx.clearRect(0,0,w,h);axes(ctx,w,h);
+  const c1=state.c1;if(c1){const maxY=Math.max(c1.envMax,c1.peakEta*Math.max(...c1.axles))*1.15||1;
+   const X=x=>38+(w-52)*x/c1.Lspan,Y=v=>h-28-(h-48)*v/maxY;
+   ctx.strokeStyle="#a78bfa";ctx.lineWidth=2.5;ctx.beginPath();
+   c1.env.forEach((e,i)=>i?ctx.lineTo(X(e.x),Y(e.m)):ctx.moveTo(X(e.x),Y(e.m)));ctx.stroke();
+   ctx.strokeStyle="#34d399";ctx.beginPath();const amp=Math.max(...c1.axles);
+   for(let i=0;i<=60;i++){const x=c1.Lspan*i/60;const v=c1.etaM(c1.x,x)*amp;i?ctx.lineTo(X(x),Y(v)):ctx.moveTo(X(x),Y(v));}ctx.stroke();
+   ctx.fillStyle="#e8f3ff";ctx.font="12px system-ui";ctx.fillText(fmt(maxY/1.15,0),4,18);ctx.fillText("x (m)",w-46,h-10);}}
+ /* stress distribution */
+ {const cv=$("chartStress");const{ctx,w,h}=setupCanvas(cv);if(!ctx)return;ctx.clearRect(0,0,w,h);
+  const c2=state.c2;if(c2){const maxS=Math.max(Math.abs(c2.sigTop),Math.abs(c2.sigBot),1)*1.2;
+   const cx=w/2,Y=y=>14+(h-42)*(1-y/c2.depth),X=s=>cx+(w/2-50)*s/maxS;
+   ctx.strokeStyle="rgba(125,211,252,.4)";ctx.beginPath();ctx.moveTo(cx,10);ctx.lineTo(cx,h-24);ctx.stroke();
+   ctx.strokeStyle="#7dd3fc";ctx.lineWidth=2.5;ctx.beginPath();
+   ctx.moveTo(X(c2.sigTop),Y(c2.depth));ctx.lineTo(X(c2.sigBot),Y(0));ctx.stroke();
+   ctx.fillStyle="#34d399";ctx.beginPath();ctx.arc(X(c2.sigTop),Y(c2.depth),4,0,7);ctx.arc(X(c2.sigBot),Y(0),4,0,7);ctx.fill();
+   ctx.fillStyle="#e8f3ff";ctx.font="12px system-ui";
+   ctx.fillText(L("أعلى ","top ")+fmt(c2.sigTop,0)+" MPa",10,20);
+   ctx.fillText(L("أسفل ","bottom ")+fmt(c2.sigBot,0)+" MPa",10,h-10);
+   ctx.fillText(L("شد + ← → ضغط −","tension + / compression −"),cx-60,20);}}
+ /* S-N log-log */
+ {const cv=$("chartSN");const{ctx,w,h}=setupCanvas(cv);if(!ctx)return;ctx.clearRect(0,0,w,h);axes(ctx,w,h);
+  const c7=state.c7;if(c7){
+   let loN=3,hiN=9,loS=0,hiS=2.3;
+   for(const r of c7.rows){loN=Math.min(loN,Math.floor(Math.log10(Math.max(r.N,1))));hiN=Math.max(hiN,Math.ceil(Math.log10(Math.max(r.N,1))));
+    loS=Math.min(loS,Math.floor(Math.log10(Math.max(r.Sr,0.1))));hiS=Math.max(hiS,Math.ceil(Math.log10(Math.max(r.Sr,1))));}
+   const X=n=>38+(w-52)*(Math.log10(Math.max(n,1))-loN)/(hiN-loN);
+   const Y=v=>h-28-(h-48)*(Math.log10(Math.max(v,0.01))-loS)/(hiS-loS);
+   ctx.fillStyle="#a5c8ea";ctx.font="10px system-ui";
+   for(let d=loN;d<=hiN;d+=Math.max(1,Math.round((hiN-loN)/6)))ctx.fillText("10^"+d,X(Math.pow(10,d))-10,h-12);
+   for(let d=Math.ceil(loS);d<=hiS;d++)ctx.fillText(String(Math.pow(10,d)),6,Y(Math.pow(10,d))+3);
+   ctx.strokeStyle="#fbbf24";ctx.lineWidth=2.5;ctx.beginPath();let started=false;
+   for(let i=0;i<=80;i++){const logN=loN+(hiN-loN)*i/80;const N=Math.pow(10,logN);const Sr=Math.pow(c7.A/N,1/c7.m);
+    const yy=Y(Sr);if(yy<8||yy>h-24){started=false;continue;}
+    started?ctx.lineTo(X(N),yy):ctx.moveTo(X(N),yy);started=true;}ctx.stroke();
+   ctx.fillStyle="#ef4444";for(const r of c7.rows){ctx.beginPath();ctx.arc(X(r.N),Y(r.Sr),4,0,7);ctx.fill();}
+   ctx.fillStyle="#e8f3ff";ctx.font="12px system-ui";ctx.fillText("Sr (MPa)",4,18);ctx.fillText(L("N دورة","N cycles"),w-70,h-10);}}
+}
+
+/* ---- hero: animated bridge scene (animation v2 living hero) ---- */
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function heroFrame(ts){
+ const cv=$("heroCanvas");if(!cv)return;
+ const dpr=Math.min(window.devicePixelRatio||1,1.5);
+ const r=cv.getBoundingClientRect();const w=Math.max(300,r.width),h=Math.max(200,r.height);
+ const bw=Math.round(w*dpr),bh=Math.round(h*dpr);if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh;}
+ const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ const time=reduced?4000:ts/1000;
+ const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#0a1e42");sky.addColorStop(.65,"#0d2f4d");sky.addColorStop(1,"#06202e");
+ ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ for(let i=0;i<36;i++){const sx=(i*97.3)%w,sy=(i*53.7)%(h*.45);ctx.fillStyle=`rgba(190,230,255,${.35+.4*Math.abs(Math.sin(time*1.4+i))})`;ctx.beginPath();ctx.arc(sx,sy,1.4,0,7);ctx.fill();}
+ const deckY=h*.62,left=w*.06,right=w*.94,span=right-left;
+ /* river */
+ const riv=ctx.createLinearGradient(0,deckY+26,0,h);riv.addColorStop(0,"#0e4a63");riv.addColorStop(1,"#041e33");
+ ctx.fillStyle=riv;ctx.fillRect(0,deckY+30,w,h-deckY-30);
+ ctx.strokeStyle="rgba(125,211,252,.55)";ctx.lineWidth=1.6;
+ for(let k=0;k<4;k++){ctx.beginPath();for(let x=0;x<=w;x+=8){const y=deckY+44+k*16+Math.sin(x/46+time*2.2+k)*3;x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}
+ /* towers + cables */
+ const t1=left+span*.3,t2=left+span*.7,towerTop=h*.16;
+ ctx.strokeStyle="rgba(167,139,250,.85)";ctx.lineWidth=3;
+ for(const tx of[t1,t2]){ctx.beginPath();ctx.moveTo(tx,deckY+34);ctx.lineTo(tx,towerTop);ctx.stroke();
+  ctx.fillStyle="#a78bfa";ctx.beginPath();ctx.arc(tx,towerTop,4.5,0,7);ctx.fill();}
+ ctx.lineWidth=1.5;
+ for(let i=0;i<=10;i++){const x=left+span*i/10;const tx=x<(t1+t2)/2?t1:t2;
+  ctx.strokeStyle=`rgba(52,211,153,${.35+.35*Math.abs(Math.sin(time*2+i))})`;
+  ctx.beginPath();ctx.moveTo(tx,towerTop+6);ctx.lineTo(x,deckY);ctx.stroke();}
+ /* deck + piers */
+ ctx.fillStyle="#123a5e";ctx.fillRect(left-14,deckY,span+28,12);
+ ctx.fillStyle="#7dd3fc";ctx.fillRect(left-14,deckY,span+28,3);
+ for(const px of[left+span*.12,(t1+t2)/2,left+span*.88]){ctx.fillStyle="#0d2c4a";ctx.fillRect(px-7,deckY+12,14,h-deckY-26);}
+ /* moving truck */
+ const prog=((time*.07)%1.3)-.15;const truckX=left+span*prog;
+ if(truckX>left-70&&truckX<right+20){
+  const ty=deckY-30;
+  ctx.fillStyle="#f59e0b";ctx.fillRect(truckX,ty,58,22);
+  ctx.fillStyle="#fbbf24";ctx.fillRect(truckX+58,ty+6,20,16);
+  ctx.fillStyle="#0b2a4a";ctx.fillRect(truckX+62,ty+8,12,8);
+  ctx.fillStyle="#e8f3ff";for(const wx of[truckX+12,truckX+44,truckX+68]){ctx.beginPath();ctx.arc(wx,deckY-4,6,0,7);ctx.fill();}
+  ctx.fillStyle="rgba(251,191,36,.85)";ctx.beginPath();ctx.arc(truckX+80,ty+16,3.4,0,7);ctx.fill();
+  const beam=ctx.createLinearGradient(truckX+80,0,truckX+150,0);beam.addColorStop(0,"rgba(251,191,36,.35)");beam.addColorStop(1,"rgba(251,191,36,0)");
+  ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(truckX+80,ty+14);ctx.lineTo(truckX+150,deckY-2);ctx.lineTo(truckX+150,deckY+10);ctx.lineTo(truckX+80,ty+19);ctx.fill();
+ }
+ /* influence glow under truck */
+ ctx.strokeStyle="rgba(52,211,153,.8)";ctx.lineWidth=2;ctx.beginPath();
+ for(let i=0;i<=40;i++){const x=left+span*i/40;const tri=1-Math.abs(i/40-.5)*2;const y=deckY+22-tri*14*(0.75+0.25*Math.sin(time*3));i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+ if(!reduced&&!document.hidden)queueHero();
+}
+let heroQueued=false;
+function queueHero(){if(heroQueued)return;heroQueued=true;requestAnimationFrame(ts=>{heroQueued=false;heroFrame(ts);});}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!reduced)queueHero();});
+/* pointer glow + scroll bar */
+document.addEventListener("pointermove",e=>{const g=$("mzGlow");if(g){g.style.left=e.clientX+"px";g.style.top=e.clientY+"px";}
+ const pupils=document.querySelectorAll(".sab-fab .pupil");const fab=$("sabFab");if(!fab)return;
+ const r=fab.getBoundingClientRect();const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+ const d=Math.hypot(dx,dy)||1;const mx=Math.max(-3,Math.min(3,dx/d*3)),my=Math.max(-3,Math.min(3,dy/d*3));
+ pupils.forEach(p=>p.style.transform=`translate(${mx}px,${my}px)`);},{passive:true});
+document.addEventListener("scroll",()=>{const el=$("mzScroll");const max=document.documentElement.scrollHeight-innerHeight;el.style.width=(max>0?scrollY/max*100:0)+"%";},{passive:true});
+/* ---- export ---- */
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function exportData(){const o={lab:"LAB 64 — Bridge Engineering & Load Rating Lab",developer:"المطور مرتضى / Developer Mortada",disclaimer:"Educational only — simplified labelled models; not bridge design, not an official load rating, not inspection or safety assessment. CSV sample data, if present, is synthetic and flagged in results.csvRegression.source.",exportedAt:new Date().toISOString(),kpis:{}};
+ for(const[k,v,u]of kpiData())o.kpis[k]={label:t(k),value:v,unit:u};
+ const{c1,c2,c3,c4,c5,c6,c7,c8,csv}=state;
+ o.results={movingLoads:c1?{maxMomentEnvelope_kNm:c1.envMax,atX_m:c1.envX,maxMomentSection_kNm:c1.maxMsec,maxAbsShearSection_kN:c1.maxVabs,udlMoment_kNm:c1.udlM}:null,
+ girder:c2?{I_mm4:c2.I,sigmaTop_MPa:c2.sigTop,sigmaBot_MPa:c2.sigBot,tauNA_MPa:c2.tau,deflectionUdl_mm:c2.dUdl}:null,
+ slab:c3?{As_governing_mm2_per_m:c3.asGov,As_flexural_mm2_per_m:c3.As,punchingUtilisation_pct:c3.punchUtil}:null,
+ prestress:c4?{totalLoss_MPa:c4.loss,effectiveForce_kN:c4.Pe,serviceBottom_MPa:c4.sv.bot,netCamber_mm:c4.camber}:null,
+ bearings:c5?{thermalMovement_mm:c5.dL,shearStrain:c5.gamma,jointGap_mm:c5.gapReq}:null,
+ loadRatingSimplified:c6?{rfInventoryStyle:c6.rfInv,rfOperatingStyle:c6.rfOp}:null,
+ fatigue:c7?{minerDamagePerYear:c7.D,lifeYears:c7.life}:null,
+ scourScreening:c8?{pierScour_m:c8.ys,totalScour_m:c8.total,margin_m:c8.margin}:null,
+ csvRegression:csv};
+ return o;}
+$("expCsv").addEventListener("click",()=>{const o=exportData();let s="\uFEFF# LAB 64 — Bridge Engineering & Load Rating Lab — المطور مرتضى / Developer Mortada\n# Educational only: simplified labelled models; not an official load rating.\n# csv_source: "+(state.csv?state.csv.source:"none")+"\nkpi,label,value,unit\n";
+ for(const[k,v]of Object.entries(o.kpis))s+=`${k},"${v.label.replace(/"/g,'""')}","${v.value}","${v.unit}"\n`;
+ download("lab64-bridge-results.csv",s,"text/csv");log(t("logExport")+"CSV");});
+$("expJson").addEventListener("click",()=>{download("lab64-bridge-results.json",JSON.stringify(exportData(),null,2),"application/json");log(t("logExport")+"JSON");});
+/* ---- CSV UI ---- */
+const SAMPLE_CSV="load_kN,deflection_mm,strain_micro\n0,0.02,3\n50,1.18,92\n100,2.31,181\n150,3.52,274\n200,4.66,363\n250,5.89,455\n300,7.04,544\n";
+let csvState=null;
+function renderCsvStatus(){
+ const st=$("csvStatus"),er=$("err9");
+ if(!csvState){st.textContent="";er.textContent="";er.className="err";return;}
+ if(csvState.ok){st.textContent=t("csvOkStatus")+csvState.rows+(csvState.synthetic?L(" · عيّنة اصطناعية موسومة"," · labelled synthetic sample"):"");er.textContent="";er.className="err";}
+ else{st.textContent="";er.textContent=t(csvState.key)+(csvState.lines?csvState.lines.join(", "):"");er.className="err show";}
+}
+function analyseCsv(fromSample){
+ try{csvResult=parseCsv($("csvText").value);csvResult.source=fromSample?"synthetic-sample":"user";
+  csvState={ok:true,rows:csvResult.rows,synthetic:!!fromSample};
+  log(fromSample?t("logCsvSample"):t("logCsvOk")+csvResult.rows+", R²="+fmt(csvResult.r2,4));
+ }catch(e){csvResult=null;csvState={ok:false,key:(e.message in I18N.ar?e.message:"errNum"),lines:e.lines||null};}
+ renderCsvStatus();render();
+}
+$("csvAnalyze").addEventListener("click",()=>analyseCsv(false));
+$("csvSample").addEventListener("click",()=>{$("csvText").value=SAMPLE_CSV;analyseCsv(true);});
+$("csvReset").addEventListener("click",()=>{$("csvText").value="";csvResult=null;csvState=null;renderCsvStatus();render();log(L("مُسحت بيانات CSV.","CSV data cleared."));});
+$("csvFileBtn").addEventListener("click",()=>$("csvFile").click());
+$("csvFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
+ if(f.size>200*1024){csvResult=null;csvState={ok:false,key:"errCsvBig",lines:null};renderCsvStatus();render();e.target.value="";return;}
+ f.text().then(txt=>{$("csvText").value=txt;analyseCsv(false);}).catch(()=>{csvState={ok:false,key:"errNum",lines:null};renderCsvStatus();});
+ e.target.value="";});
+["fatA","fatM"].forEach(id=>$(id).addEventListener("input",()=>{if($("fatCat").value!=="custom")$("fatCat").value="custom";}));
+$("fatCat").addEventListener("change",e=>{const v=e.target.value;
+ if(FAT_A[v]){$("fatA").value=FAT_A[v];$("fatM").value=3;}
+ log(t("logCat")+v);render();});
+const SEC_DEFAULTS={composite:{bfTop:400,tfTop:25,hw:1150,tw:14,bfBot:450,tfBot:32,slabW:2400,slabT:220},
+ tee:{bfTop:2400,tfTop:220,hw:1000,tw:400},rect:{bfBot:600,tfTop:50,hw:1100,tfBot:50}};
+const SEC_USED={composite:["bfTop","tfTop","hw","tw","bfBot","tfBot","slabW","slabT","esGpa","ecGpa","fyMpa"],
+ tee:["bfTop","tfTop","hw","tw","ecGpa"],rect:["bfBot","tfTop","hw","tfBot","ecGpa"]};
+function syncSecInputs(){const type=$("secType").value;
+ for(const id of["bfTop","tfTop","hw","tw","bfBot","tfBot","slabW","slabT","esGpa","ecGpa","fyMpa"])$(id).disabled=!SEC_USED[type].includes(id);}
+$("secType").addEventListener("change",()=>{const d=SEC_DEFAULTS[$("secType").value];
+ for(const k in d)$(k).value=d[k];syncSecInputs();render();});
+document.querySelectorAll("input,select,textarea").forEach(el=>{
+ if(el.id==="csvText"||el.id==="csvFile"||el.id==="sabInput")return;
+ el.addEventListener("input",render);el.addEventListener("change",render);});
+/* ---- language ---- */
+function applyLang(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n);});
+ $("langBtn").textContent=lang==="ar"?"English":"العربية";
+ renderChips();renderCsvStatus();document.title=t("title");
+ const aria={heroCanvas:L("مشهد جسر متحرك: شاحنة تعبر بحراً بسيطاً فوق نهر مع كابلات متوهجة","Animated bridge scene: truck crossing a simply supported span over a river with glowing cables"),
+ chartInfluence:L("رسم خط التأثير ومغلف العزم","Influence line and moment envelope chart"),
+ chartStress:L("رسم توزيع إجهاد الانحناء","Bending stress distribution chart"),
+ chartSN:L("رسم منحنى الكلال المبسّط","Simplified fatigue curve chart"),
+ sabInput:L("رسالتك إلى صابونة AI","Your message to Sabouna AI"),sabFab:"صابونة AI",sabPanel:"صابونة AI",sabClose:L("إغلاق","Close")};
+ for(const id in aria)if($(id))$(id).setAttribute("aria-label",aria[id]);
+ render();
+}
+$("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLang();log(t("logLang"));});
+window.addEventListener("resize",()=>{drawCharts();if(reduced)heroFrame(0);});
+
+/* ---- Sabouna AI assistant: local KB + live data; general questions via Sabouna endpoint ---- */
+const sabHistory=[];
+function sabMsg(text,who){const box=$("sabMsgs");const d=document.createElement("div");d.className="msg "+(who||"bot");d.textContent=text;box.appendChild(d);while(box.children.length>60)box.firstChild.remove();box.scrollTop=box.scrollHeight;return d;}
+function renderChips(){const c=$("sabChips");c.innerHTML="";
+ for(const k of["chip1","chip2","chip3","chip4"]){const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=t(k);
+  b.addEventListener("click",()=>sabAsk(t(k)));c.appendChild(b);}}
+function sabLocal(q){
+ const s=q.toLowerCase();const{c1,c2,c3,c4,c5,c6,c7,c8,csv}=state;
+ const has=(...ws)=>ws.some(w=>s.includes(w));
+ if(has("عزم","moment","influence","تأثير","محور","axle","شاحنة","truck"))
+  return c1?L(`أكبر عزم حي على مغلف البحر الآن ${fmt(c1.envMax,1)} kN·m عند x=${fmt(c1.envX,2)} m، وعند مقطعك ${fmt(c1.maxMsec,1)} kN·m. خط التأثير قمته ${fmt(c1.peakEta,3)} m، ومقارنة UDL تعطي ${fmt(c1.udlM,1)} kN·m (نسبة الشاحنة/UDL = ${fmt(c1.ratio,3)}). المسح بخطوة ٠٫٠٥ م في الاتجاهين.`,
+   `Max live moment on the span envelope is now ${fmt(c1.envMax,1)} kN·m at x=${fmt(c1.envX,2)} m, and ${fmt(c1.maxMsec,1)} kN·m at your section. Influence peak is ${fmt(c1.peakEta,3)} m; the UDL comparison gives ${fmt(c1.udlM,1)} kN·m (truck/UDL ratio ${fmt(c1.ratio,3)}). Scanned in 0.05 m steps both directions.`):null;
+ if(has("تقييم","rating","rf","حمولة","posting","تحديد"))
+  return c6?L(`تقييم الحمولة هنا تعليمي مبسّط موسوم بأسلوب LRFR — ليس تقييماً رسمياً. RF بأسلوب الجرد الآن ${fmt(c6.rfInv,3)} وبأسلوب التشغيل ${fmt(c6.rfOp,3)} من RF=(C−γDC·DC−γDW·DW)/(γL·LL(1+IM)). ${c6.posting?"RF<1 يعني تحديداً تعليمياً فقط.":"RF≥1 يعني بلا تحديد تعليمي."}`,
+   `Load rating here is a labelled simplified LRFR-style educational model — not an official rating. RF inventory-style is now ${fmt(c6.rfInv,3)} and operating-style ${fmt(c6.rfOp,3)}, from RF=(C−γDC·DC−γDW·DW)/(γL·LL(1+IM)). ${c6.posting?"RF<1 means educational posting only.":"RF≥1 means no educational posting."}`):null;
+ if(has("نحر","scour","ركيزة","pier","هيدروليك","hydraulic","فرود","froude"))
+  return c8?L(`فرز النحر المبسّط الموسوم: سرعة الاقتراب ${fmt(c8.V,3)} m/s، فرود ${fmt(c8.Fr,3)}، نحر ركيزة بأسلوب HEC-18 مبسّط ${fmt(c8.ys,2)} m، كلي ${fmt(c8.total,2)} m، وهامش الأساس ${fmt(c8.margin,2)} m. فرز تعليمي فقط، ليس تصميماً.`,
+   `Simplified labelled scour screening: approach velocity ${fmt(c8.V,3)} m/s, Froude ${fmt(c8.Fr,3)}, HEC-18-style simplified pier scour ${fmt(c8.ys,2)} m, total ${fmt(c8.total,2)} m, foundation margin ${fmt(c8.margin,2)} m. Educational screening only, not design.`):null;
+ if(has("عارضة","girder","إجهاد العارضة","girder stress","انحراف العارضة","girder deflection","قص العارضة","girder shear")&&!has("مسبقة","prestress","خسارة","loss","تحدّب","camber"))
+  return c2?L(`العارضة الآن: I=${fmt(c2.I/1e6,1)}×10⁶ mm⁴، إجهاد أعلى ${fmt(c2.sigTop,1)} MPa وأسفل ${fmt(c2.sigBot,1)} MPa، قص محور محايد ${fmt(c2.tau,2)} MPa، انحراف UDL ${fmt(c2.dUdl,2)} mm، واستغلال خضوع ${c2.util===null?"—":fmt(c2.util,1)+"%" }.`,
+   `Girder now: I=${fmt(c2.I/1e6,1)}×10⁶ mm⁴, top stress ${fmt(c2.sigTop,1)} MPa, bottom ${fmt(c2.sigBot,1)} MPa, neutral-axis shear ${fmt(c2.tau,2)} MPa, UDL deflection ${fmt(c2.dUdl,2)} mm, yield utilisation ${c2.util===null?"—":fmt(c2.util,1)+"%" }.`):null;
+ if(has("بلاطة","slab","deck","تسليح","reinforcement","ثقب","punching"))
+  return c3?L(`بلاطة السطح: As=${fmt(c3.As,0)} mm²/m بكتلة ويتني، تباعد قضبان ${fmt(c3.spacing,0)} mm، استغلال ثقب مبسّط ${fmt(c3.punchUtil,1)}%، وتباعد ضبط شقوق مبسّط أقصى ${fmt(c3.sMax,0)} mm. المعاملات مبسّطة موسومة.`,
+   `Deck slab: As=${fmt(c3.As,0)} mm²/m by Whitney block, bar spacing ${fmt(c3.spacing,0)} mm, simplified punching utilisation ${fmt(c3.punchUtil,1)}%, simplified max crack-control spacing ${fmt(c3.sMax,0)} mm. Coefficients are simplified and labelled.`):null;
+ if(has("مسبقة","prestress","خسارة","loss","تحدّب","camber"))
+  return c4?L(`الخرسانة المسبقة (مبسّط موسوم): خسائر كلية ${fmt(c4.loss,1)} MPa (${fmt(c4.lossPct,1)}%)، قوة فعّالة ${fmt(c4.Pe,0)} kN، إجهاد أسفل خدمة ${fmt(c4.sv.bot,2)} MPa (شد +)، تحدّب صافٍ ${fmt(c4.camber,1)} mm.`,
+   `Prestressed concrete (simplified, labelled): total losses ${fmt(c4.loss,1)} MPa (${fmt(c4.lossPct,1)}%), effective force ${fmt(c4.Pe,0)} kN, service bottom stress ${fmt(c4.sv.bot,2)} MPa (tension +), net camber ${fmt(c4.camber,1)} mm.`):null;
+ if(has("مسند","bearing","تمدد","thermal","مفصل","joint","حرار"))
+  return c5?L(`المساند والتمدد: ΔL=${fmt(c5.dL,2)} mm، انفعال قص مطاطي مبسّط ${fmt(c5.gamma,3)}، فجوة مفصل مطلوبة ${fmt(c5.gapReq,1)} mm.`,
+   `Bearings and expansion: ΔL=${fmt(c5.dL,2)} mm, simplified elastomer shear strain ${fmt(c5.gamma,3)}, required joint gap ${fmt(c5.gapReq,1)} mm.`):null;
+ if(has("كلال","fatigue","ماينر","miner","عمر","life"))
+  return c7?L(`الكلال المبسّط الموسوم: ضرر ماينر ${fmt(c7.D,6)} بالسنة، عمر تقديري ${fmt(c7.life,1)} سنة من منحنى N=A/Sr^m وطيفك الحالي.`,
+   `Simplified labelled fatigue: Miner damage ${fmt(c7.D,6)} per year, estimated life ${fmt(c7.life,1)} years from N=A/Sr^m and your current spectrum.`):null;
+ if(has("csv","انحدار","regression","قياس","deflection_mm"))
+  return csv?L(`انحدار CSV الحالي: ميل ${fmt(csv.slope,5)} mm/kN، R²=${fmt(csv.r2,5)}، RMSE بواقٍ ${fmt(csv.rmse,4)} mm من ${csv.rows} صفاً. الأعمدة load_kN,deflection_mm واختيارياً strain_micro، وتحليل صارم بلا تحويل صامت.`,
+   `Current CSV regression: slope ${fmt(csv.slope,5)} mm/kN, R²=${fmt(csv.r2,5)}, residual RMSE ${fmt(csv.rmse,4)} mm from ${csv.rows} rows. Columns load_kN,deflection_mm plus optional strain_micro, strict parsing with no silent coercion.`)
+   :L("لا بيانات CSV محللة بعد. الصق قياسات بأعمدة load_kN,deflection_mm في القسم ٩ أو حمّل العيّنة الاصطناعية الموسومة.","No CSV analysed yet. Paste readings with columns load_kN,deflection_mm in section 9 or load the labelled synthetic sample.");
+ if(has("استخدم","أستخدم","استخدام","how do i use","how to use","ابدأ","start"))
+  return L("ابدأ بلوحة التحكم (١٤ مؤشراً حياً)، عدّل البحر والمحاور في القسم ١، جرّب مقاطع العارضة في ٢، ثم البلاطة والخرسانة المسبقة والمساند وتقييم الحمولة والكلال والنحر، والصق قياسات CSV في ٩ وصدّر النتائج. كل نموذج مبسّط موسوم بحدوده — تعليمي فقط.",
+   "Start at the dashboard (14 live KPIs), change span and axles in section 1, try girder sections in 2, then slab, prestress, bearings, load rating, fatigue and scour, paste CSV readings in 9 and export results. Every simplified model is labelled with its limits — educational only.");
+ if(has("لوحة","dashboard","مؤشر","kpi"))
+  return L("مؤشراتك الحية: ","Your live KPIs: ")+kpiData().map(([k,v,u])=>`${t(k)}=${v} ${u}`).join(" · ");
+ if(has("سلام","مرحب","hello","اهلا","أهلا")||/^hi\b/.test(s))return t("sabHello");
+ if(has("من صنع","من طور","who made","developer","مطور"))
+  return L("طوّر هذا المختبر المطور مرتضى / Developer Mortada ضمن MURTAZA ENGINEERING & TECHNOLOGY LABS (LAB 64).","This lab was developed by المطور مرتضى / Developer Mortada within MURTAZA ENGINEERING & TECHNOLOGY LABS (LAB 64).");
+ return null;
+}
+async function sabAsk(q){
+ q=(q||"").trim();if(!q)return;
+ sabMsg(q,"user");
+ const local=sabLocal(q);
+ if(local){sabMsg(local,"bot");return;} /* local live data never enters server history */
+ const think=sabMsg(t("sabThink"),"bot");
+ try{
+  sabHistory.push({role:"user",content:q});
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),15000);
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+   body:JSON.stringify({message:q,project:"LAB 64 — Bridge Engineering & Load Rating Lab",lang:lang,history:sabHistory.slice(-10)})});
+  clearTimeout(timer);
+  const data=await res.json().catch(()=>null);
+  if(res.ok&&data&&data.reply){think.textContent=data.reply;sabHistory.push({role:"assistant",content:data.reply});}
+  else think.textContent=t("sabFail");
+ }catch(e){think.textContent=t("sabFail");}
+ $("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;
+}
+$("sabFab").addEventListener("click",()=>{const p=$("sabPanel");const open=p.style.display!=="flex";
+ p.style.display=open?"flex":"none";$("sabFab").setAttribute("aria-expanded",String(open));
+ if(open&&!$("sabMsgs").children.length)sabMsg(t("sabHello"),"bot");
+ if(open)$("sabInput").focus();});
+function closeSab(){$("sabPanel").style.display="none";$("sabFab").setAttribute("aria-expanded","false");$("sabFab").focus();}
+$("sabClose").addEventListener("click",closeSab);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").style.display==="flex")closeSab();});
+$("sabForm").addEventListener("submit",e=>{e.preventDefault();const v=$("sabInput").value;$("sabInput").value="";sabAsk(v);});
+/* ---- init ---- */
+syncSecInputs();
+applyLang();
+log(t("logReady"));
+queueHero();
+</script>
+</body>
+</html>
